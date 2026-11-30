@@ -1,0 +1,93 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 20px;
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--muted);
+}
+
+.control {
+  position: relative;
+  display: flex;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  height: 52px;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--input-border);
+  border-radius: var(--radius-input-lg);
+  background: var(--surface);
+  color: var(--ink);
+  /* 16px or more stops iOS Safari zooming in on focus. */
+  font-size: var(--text-md);
+  transition: border-color var(--duration-fast);
+}
+
+.input::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.input:hover {
+  border-color: var(--border-strong);
+}
+
+.input:focus-visible {
+  border-color: var(--accent);
+  outline: 3px solid var(--primary-soft);
+  outline-offset: 0;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.input[aria-invalid='true']:focus-visible {
+  outline-color: var(--danger-soft);
+}
+
+.hasTrailing .input {
+  padding-right: 56px;
+}
+
+.trailing {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  display: flex;
+  align-items: center;
+}
+
+.hint {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--danger);
+}
+
+.error svg {
+  flex: none;
+  margin-top: 1px;
+}

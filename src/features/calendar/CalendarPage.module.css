@@ -1,0 +1,459 @@
+/* Calendar: phone artboard first, desktop artboard from 1024px. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.headerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.summary {
+  align-self: flex-start;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* Phones get Hide amounts here; wider screens have it in the sidebar. */
+@media (min-width: 640px) {
+  .phoneOnly {
+    display: none;
+  }
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gridCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.weekdays,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.weekdays {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--muted);
+  text-align: center;
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  height: 58px;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-input);
+  color: var(--muted);
+}
+
+/* Zero specificity, so the heat and missed colors below always win. */
+:where(.cell) {
+  background: transparent;
+}
+
+.cell:hover {
+  border-color: var(--border-strong);
+}
+
+.dayNumber {
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  line-height: 1.2;
+}
+
+.cellLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 15px;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.6875rem;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.cellLabel > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.heat0,
+.heat1,
+.heat2,
+.heat3,
+.heat4 {
+  border-color: transparent;
+  color: var(--ink);
+}
+
+.heat0 {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.heat1 {
+  background: var(--heat-1);
+}
+
+.heat2 {
+  background: var(--heat-2);
+}
+
+.heat3 {
+  background: var(--heat-3);
+}
+
+.heat4 {
+  background: var(--heat-4);
+}
+
+.missed {
+  border: 1.5px dashed var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.today {
+  border: 2px solid var(--ink);
+}
+
+.selected {
+  box-shadow: 0 0 0 3px var(--primary);
+}
+
+.repeatDot {
+  flex: none;
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--repeat-dot);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+}
+
+.swatchMissed {
+  border: 1.5px dashed var(--border-strong);
+  background: var(--surface);
+}
+
+.stripeSample {
+  width: 16px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--tag-food);
+}
+
+/* ---------- Day panel ---------- */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-4) var(--space-4) 18px;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.panelHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px var(--space-3);
+  padding-bottom: 6px;
+}
+
+.panelTitle {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.panelSummary {
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  margin: 4px 0;
+  color: var(--muted-strong);
+}
+
+.entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.projection {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 62px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.projectionTile {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--primary-soft);
+  color: var(--accent);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.projectionText {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.projectionTitle {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.projectionSub,
+.projectionNote {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.projectionEnd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-weight: var(--weight-bold);
+}
+
+.addOutline,
+.addFilled {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 50px;
+  margin-top: var(--space-3);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-input-lg);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.addOutline {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.addOutline:hover {
+  background: var(--primary-soft);
+}
+
+.addFilled {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.addFilled:hover {
+  background: var(--primary-strong);
+  border-color: var(--primary-strong);
+  color: var(--on-primary);
+}
+
+/* ---------- Desktop: big grid with the day panel beside it ---------- */
+
+@media (min-width: 1024px) {
+  .page {
+    gap: var(--space-5);
+  }
+
+  .header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .headerTop {
+    width: auto;
+  }
+
+  .summary {
+    text-align: right;
+  }
+
+  .summary {
+    font-size: var(--text-base);
+  }
+
+  .layout {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-5);
+  }
+
+  .gridCard {
+    flex: 999 1 560px;
+    min-width: 0;
+    padding: 18px;
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+  }
+
+  .weekdays,
+  .grid {
+    gap: var(--space-2);
+  }
+
+  .weekdays {
+    padding: 0 4px;
+    font-size: var(--text-sm);
+    text-align: left;
+  }
+
+  .cell {
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 6px;
+    height: auto;
+    min-height: 100px;
+    padding: 10px;
+    border-radius: var(--radius-input-lg);
+    text-align: left;
+  }
+
+  :where(.cell) {
+    background: var(--surface);
+  }
+
+  .cellLabel {
+    font-size: var(--text-base);
+    font-weight: var(--weight-bold);
+    white-space: normal;
+  }
+
+  /* Long labels such as "Nothing logged" or "Netflix ₹199" wrap onto two lines. */
+  .cellLabel > span:last-child {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+
+  /* Repeats coming up aren't spending: a smaller, quieter label. */
+  .comingLabel {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    color: var(--muted);
+  }
+
+  .missed .cellLabel {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  .stripes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    min-height: 6px;
+  }
+
+  .stripes span {
+    width: 16px;
+    height: 6px;
+    border-radius: 3px;
+  }
+
+  .stripeRepeat {
+    background: var(--repeat-dot);
+  }
+
+  .legend {
+    justify-content: flex-start;
+    gap: var(--space-4);
+    padding: 6px 4px 0;
+    font-size: var(--text-sm);
+  }
+
+  .panel {
+    flex: 1 1 360px;
+    min-width: 0;
+    padding: 18px var(--space-5) var(--space-5);
+  }
+
+  .panelHeader {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .panelTitle {
+    font-size: var(--text-xl);
+  }
+}

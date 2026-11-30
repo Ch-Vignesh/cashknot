@@ -1,0 +1,16 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.soft {
+  background: var(--primary-soft);
+}
+
+.title {
+  font-size: var(--text-lg);
+}

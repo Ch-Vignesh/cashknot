@@ -1,0 +1,223 @@
+/*
+ * Design tokens. Every color, size and radius in the app comes from here.
+ * Values follow the build spec ("Design system and accessibility") and the
+ * Expenditure App Design canvas.
+ *
+ * Breakpoints can't be CSS variables inside @media, so they're documented here
+ * and written out literally in the stylesheets:
+ *   phone   < 640px   bottom bar
+ *   tablet  640–1023  narrow left rail
+ *   desktop ≥ 1024px  240px left sidebar; content fills the window up to --content-max
+ *
+ * Light is the default. Dark mode follows the system setting, unless the
+ * person picks Light or Dark in settings (data-theme on <html>).
+ */
+:root {
+  color-scheme: light;
+
+  /* Core colors */
+  --ink: #17163a; /* main text */
+  --muted: #5b5a7a; /* secondary text */
+  --ground: #f3f4fa; /* page background */
+  --surface: #ffffff; /* panels, inputs, nav */
+  --line: #e3e3ef; /* dividers */
+  --primary: #3d2be8; /* main card, primary buttons, active nav */
+  --primary-strong: #2a1bb8; /* hover on primary buttons (design canvas) */
+  --accent: #3d2be8; /* links and purple text on surfaces; lighter in dark mode */
+  --accent-strong: #2a1bb8; /* hovered links */
+  --primary-soft: #e9e5ff; /* coming up, subscriptions */
+  --on-primary: #ffffff;
+  --on-primary-muted: #dcd8ff; /* secondary text on the main card (design canvas) */
+  --money-in: #0b7a5a; /* cashback, refunds, money in */
+  --money-in-soft: #ddf6ec; /* saved and money-in notes */
+  --budget-fill: #ffc83d; /* budget bar on the main card */
+  --border-strong: #8e8ca8; /* dashed borders: missed days, add chips (design canvas) */
+  --input-border: #d9d8e8; /* text inputs and secondary buttons (design canvas) */
+  --muted-strong: #4a4870; /* secondary text on --primary-soft (design canvas) */
+  --money-in-strong: #0b5c44; /* text on --money-in-soft (design canvas) */
+  --segmented: #e7e6f2; /* segmented control track (design canvas) */
+  --danger: #c0254a; /* form errors: 5.8:1 on white */
+  --danger-soft: #fde7ec; /* error notes; --ink on it is 14:1 */
+  --focus-ring: #3d2be8;
+  --on-tag: #17163a; /* text on tag and account colors, in both themes */
+  --chip-on-bg: #17163a; /* picked chips and segments */
+  --chip-on-fg: #ffffff;
+  --toast-bg: #17163a;
+  --toast-fg: #ffffff;
+  --toast-action: #ffc83d;
+  --hover: rgb(23 22 58 / 0.06); /* hover wash on icon buttons */
+
+  /* Tag colors. Text on these is always --on-tag. */
+  --tag-food: #ff8a3d;
+  --tag-groceries: #ffc83d;
+  --tag-travel: #2bc48a;
+  --tag-bills: #3db2ff;
+  --tag-shopping: #ff6fae;
+  --tag-fun: #c6e83a;
+  --tag-subscriptions: #a08bff;
+  --tag-personal: #e9b48a;
+  --tag-unknown: #c9c9d6;
+
+  /* Entry tiles and charts (design canvas). */
+  --tile-received: #7fe3c1; /* money-in entries, transfers into savings */
+  --tile-transfer: #c9cce0; /* other transfers, e.g. card bills */
+  --ribbon-other: #d8d6e8; /* "Other" in Where it went */
+  --bar-past: #c9c3ff; /* earlier months in Last 6 months */
+  --repeat-dot: #7a63ff; /* calendar days with a repeat coming up */
+  --primary-soft-line: #d2cbff; /* dividers inside --primary-soft boxes */
+  --money-in-muted: #2f4f45; /* secondary text on --money-in-soft */
+
+  /* New tags and accounts take these in turn. */
+  --extra-1: #5ee0d0;
+  --extra-2: #ff9f7a;
+  --extra-3: #9bb8ff;
+  --extra-4: #f5d76e;
+
+  /* Calendar heat, least to most */
+  --heat-1: #eceaff;
+  --heat-2: #d6d0ff;
+  --heat-3: #b6abff;
+  --heat-4: #8e80ff;
+
+  /* Type. Both fonts are self-hosted from @fontsource-variable (OFL), imported in main.tsx. */
+  --font-display:
+    'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Figtree Variable', system-ui, sans-serif;
+  --font-body:
+    'Figtree Variable', 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.8125rem; /* 13px */
+  --text-base: 0.9375rem; /* 15px */
+  --text-md: 1rem; /* 16px */
+  --text-lg: 1.1875rem; /* 19px */
+  --text-xl: 1.375rem; /* 22px */
+  --text-2xl: 1.75rem; /* 28px */
+  --text-display: 3.25rem; /* 52px, large amounts on desktop */
+  --text-display-phone: 3.875rem; /* 62px, large amount on phone */
+  --line-height: 1.4;
+
+  /* Spacing: 4px scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Corner radius */
+  --radius-card: 28px; /* main card */
+  --radius-panel: 24px; /* panels */
+  --radius-panel-sm: 20px;
+  --radius-input: 14px; /* inputs */
+  --radius-input-lg: 16px;
+  --radius-button: 18px; /* large Save button on Add (design canvas) */
+  --radius-nav: 12px;
+  --radius-chip: 999px; /* chips, fully rounded */
+
+  /* Sizes */
+  --tap-target: 44px;
+  --bottom-bar-height: 86px;
+  --rail-width: 96px;
+  --sidebar-width: 240px;
+  --content-max: 1680px; /* fills a 1920px window next to the sidebar */
+
+  /* Shadows */
+  --shadow-fab: 0 10px 24px rgb(61 43 232 / 0.35);
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+}
+
+/* ---------- Dark mode ---------- */
+/* Every pair here passes WCAG AA contrast, checked by the axe browser tests. */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --ink: #ecebf7;
+    --muted: #a6a5c2;
+    --ground: #0e0d1c;
+    --surface: #1a1930;
+    --line: #2b2a45;
+    --primary: #4a3af0;
+    --primary-strong: #5d4ef5;
+    --primary-soft: #26224f;
+    --accent: #aaa2ff;
+    --accent-strong: #c9c3ff;
+    --money-in: #3fd6a3;
+    --money-in-soft: #123a30;
+    --money-in-strong: #8af0c8;
+    --money-in-muted: #a9d9c6;
+    --border-strong: #77759a;
+    --input-border: #4a4970;
+    --muted-strong: #c7c6e0;
+    --segmented: #27263f;
+    --danger: #ff7d97;
+    --danger-soft: #3f1b28;
+    --focus-ring: #aaa2ff;
+    --chip-on-bg: #ecebf7;
+    --chip-on-fg: #17163a;
+    --toast-bg: #ecebf7;
+    --toast-fg: #17163a;
+    --toast-action: #3d2be8;
+    --hover: rgb(255 255 255 / 0.08);
+    --heat-1: #241f4a;
+    --heat-2: #312a70;
+    --heat-3: #4537aa;
+    --heat-4: #5a49e6;
+    --ribbon-other: #4a4868;
+    --bar-past: #3f3a80;
+    --repeat-dot: #aaa2ff;
+    --primary-soft-line: #3a3570;
+    --shadow-fab: 0 10px 24px rgb(0 0 0 / 0.45);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #ecebf7;
+  --muted: #a6a5c2;
+  --ground: #0e0d1c;
+  --surface: #1a1930;
+  --line: #2b2a45;
+  --primary: #4a3af0;
+  --primary-strong: #5d4ef5;
+  --primary-soft: #26224f;
+  --accent: #aaa2ff;
+  --accent-strong: #c9c3ff;
+  --money-in: #3fd6a3;
+  --money-in-soft: #123a30;
+  --money-in-strong: #8af0c8;
+  --money-in-muted: #a9d9c6;
+  --border-strong: #77759a;
+  --input-border: #4a4970;
+  --muted-strong: #c7c6e0;
+  --segmented: #27263f;
+  --danger: #ff7d97;
+  --danger-soft: #3f1b28;
+  --focus-ring: #aaa2ff;
+  --chip-on-bg: #ecebf7;
+  --chip-on-fg: #17163a;
+  --toast-bg: #ecebf7;
+  --toast-fg: #17163a;
+  --toast-action: #3d2be8;
+  --hover: rgb(255 255 255 / 0.08);
+  --heat-1: #241f4a;
+  --heat-2: #312a70;
+  --heat-3: #4537aa;
+  --heat-4: #5a49e6;
+  --ribbon-other: #4a4868;
+  --bar-past: #3f3a80;
+  --repeat-dot: #aaa2ff;
+  --primary-soft-line: #3a3570;
+  --shadow-fab: 0 10px 24px rgb(0 0 0 / 0.45);
+}

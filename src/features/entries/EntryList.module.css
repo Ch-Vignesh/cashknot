@@ -1,0 +1,265 @@
+/* Entry rows from the Home, Calendar and desktop Home artboards. */
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  border-bottom: 1px solid var(--line);
+}
+
+.rowTop {
+  border-top: 1px solid var(--line);
+}
+
+.rowLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 62px;
+  padding: 10px 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.rowLink:hover .title {
+  color: var(--accent);
+}
+
+.rowLink:hover {
+  color: var(--ink);
+}
+
+.tile {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  color: var(--on-tag);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  overflow: hidden;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sub {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.end {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.amount {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+.amountIn {
+  color: var(--money-in);
+}
+
+.amountMove {
+  color: var(--muted);
+}
+
+.note {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.details {
+  padding: 6px 12px;
+  border-radius: var(--radius-chip);
+  background: var(--primary-soft);
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+
+/* ---------- Day groups ---------- */
+
+.days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.dayHeader {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 4px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--muted);
+}
+
+.dayLabel {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.dayTotal {
+  font-weight: var(--weight-semibold);
+}
+
+/* ---------- Desktop table ---------- */
+
+.tableScroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  /* Fixed columns: What and Account share what's left and cut long text with an ellipsis. */
+  table-layout: fixed;
+}
+
+.table th {
+  padding: var(--space-2) 10px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--muted);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: var(--space-5);
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: var(--space-5);
+}
+
+.table td {
+  overflow: hidden;
+  padding: 10px;
+  border-top: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.colDate {
+  width: 96px;
+}
+
+.colTag {
+  width: 140px;
+}
+
+.colAmount {
+  width: 132px;
+  text-align: right !important;
+}
+
+.sortButton {
+  min-height: 32px;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-weight: inherit;
+}
+
+.sortButton:hover {
+  background: var(--ground);
+  color: var(--ink);
+}
+
+.cellDate {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.cellWhat {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 32px;
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.cellWhat:hover .cellTitle {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.cellTitle {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.repeatBadge {
+  color: var(--accent);
+  font-weight: var(--weight-bold);
+}
+
+.tagPill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  color: var(--on-tag);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.cellAccount {
+  overflow: hidden;
+  color: var(--muted-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cellAmount {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cellAmount .amount {
+  display: block;
+}
+
+.cellAmount .note {
+  display: block;
+}

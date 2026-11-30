@@ -1,0 +1,520 @@
+/* Home: the phone artboard first, then the desktop artboard from 1024px. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.mutedSmall {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.sectionTitle {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.stackCards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* ---------- Main card ---------- */
+
+.mainCard {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  /* Phones: full-bleed under the top edge, rounded at the bottom. */
+  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-5)) 0;
+  padding: var(--space-3) 14px 26px var(--space-5);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cardActions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.settingsLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.16);
+  color: var(--on-primary);
+}
+
+.settingsLink:hover {
+  background: rgb(255 255 255 / 0.26);
+  color: var(--on-primary);
+}
+
+.headline {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cardMuted {
+  color: var(--on-primary-muted);
+}
+
+.bigAmount {
+  font-family: var(--font-display);
+  font-size: var(--text-display-phone);
+  font-weight: var(--weight-heavy);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.cardSub {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  color: var(--on-primary-muted);
+}
+
+.budget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.budgetTrack {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.22);
+}
+
+.budgetFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 6px;
+  background: var(--budget-fill);
+}
+
+.budgetMarker {
+  position: absolute;
+  top: -4px;
+  width: 3px;
+  height: 20px;
+  border-radius: 2px;
+  background: var(--on-primary);
+}
+
+/* The same bar on a white page (Insights). */
+.budgetTrackPage {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--segmented);
+}
+
+.budgetFillPage {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 7px;
+  background: var(--primary);
+}
+
+.budgetMarkerPage {
+  position: absolute;
+  top: -5px;
+  width: 3px;
+  height: 24px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.budgetLabels {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--on-primary-muted);
+}
+
+.setBudget {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  color: var(--on-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.setBudget:hover {
+  color: var(--on-primary);
+}
+
+.pill {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 14px var(--space-2) 10px;
+  border-radius: var(--radius-chip);
+  background: rgb(255 255 255 / 0.16);
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+}
+
+.invite {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) 0 var(--space-1);
+}
+
+.inviteTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-heavy);
+  line-height: 1.1;
+}
+
+.inviteButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-input-lg);
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.inviteButton:hover {
+  background: var(--primary-soft);
+  color: var(--accent-strong);
+}
+
+/* ---------- Where it went ---------- */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ribbon {
+  display: flex;
+  gap: 3px;
+  height: 18px;
+}
+
+.ribbon span {
+  min-width: 4px;
+  border-radius: 5px;
+}
+
+.legend {
+  display: grid;
+  /* Two columns on phones; one in a narrow desktop card, so names aren't cut. */
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.legendDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.legendName {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legendAmount {
+  color: var(--muted);
+}
+
+/* ---------- Coming up ---------- */
+
+.softCard {
+  padding: var(--space-4) var(--space-4) var(--space-1);
+  border-radius: var(--radius-panel-sm);
+  background: var(--primary-soft);
+  gap: var(--space-1);
+}
+
+.upcoming {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upcoming li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+
+.upcoming li + li {
+  border-top: 1px solid var(--primary-soft-line);
+}
+
+.upcomingIcon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.upcomingText {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.upcomingTitle {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.upcomingSub {
+  font-size: var(--text-sm);
+  color: var(--muted-strong);
+}
+
+.upcomingAmount {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+/* ---------- Saved (desktop) ---------- */
+
+.saved {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 14px var(--space-5);
+  border-radius: var(--radius-panel-sm);
+  background: var(--money-in-soft);
+}
+
+.savedText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.savedTitle {
+  font-weight: var(--weight-bold);
+}
+
+.savedSub {
+  font-size: var(--text-sm);
+  color: var(--money-in-muted);
+}
+
+.savedAmount {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: var(--weight-heavy);
+  color: var(--money-in-strong);
+}
+
+/* ---------- Notices ---------- */
+
+.noticeActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.noticeButton {
+  min-height: 44px;
+  border-radius: var(--radius-input);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+}
+
+/* ---------- Sample data offer ---------- */
+
+.sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--space-2);
+}
+
+/* ---------- Floating Add (phones) ---------- */
+
+.fab {
+  position: fixed;
+  right: var(--space-5);
+  bottom: calc(var(--bottom-bar-height) + var(--space-5) + env(safe-area-inset-bottom));
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 60px;
+  padding: 0 26px 0 var(--space-5);
+  border-radius: 30px;
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-fab);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.fab:hover {
+  background: var(--primary-strong);
+  color: var(--on-primary);
+}
+
+/* Room under the last entry so the floating button never covers it. */
+.page:has(.fab) {
+  padding-bottom: 72px;
+}
+
+/* ---------- Tablet: cards across ---------- */
+
+@media (min-width: 640px) {
+  .page {
+    gap: var(--space-5);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  .mainCard {
+    margin: 0;
+    padding: 22px var(--space-6);
+    border-radius: var(--radius-card);
+  }
+
+  .whiteCard {
+    padding: var(--space-5) 22px;
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+  }
+
+  .softCard {
+    padding: var(--space-4) var(--space-5) 6px;
+    border-radius: var(--radius-panel);
+  }
+
+  .bigAmount {
+    font-size: var(--text-display);
+  }
+
+  .fab {
+    display: none;
+  }
+
+  .page:has(.fab) {
+    padding-bottom: 0;
+  }
+}
+
+/* ---------- Desktop ---------- */
+
+.desktopHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.desktopRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.entriesCard {
+  flex: 999 1 560px;
+  min-width: 0;
+  padding: 18px 0 var(--space-2);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.entriesHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-5) 10px;
+}
+
+.quickAdd .entriesHeader {
+  padding: 0;
+}
+
+.entriesEmpty {
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  color: var(--muted);
+}
+
+.quickAdd {
+  flex: 1 1 360px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}

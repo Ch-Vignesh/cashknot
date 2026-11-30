@@ -1,0 +1,52 @@
+.flash {
+  position: fixed;
+  top: calc(var(--space-3) + env(safe-area-inset-top));
+  left: 50%;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(440px, calc(100% - 2 * var(--space-4)));
+  padding: 6px 6px 6px var(--space-4);
+  border-radius: var(--radius-input-lg);
+  background: var(--toast-bg);
+  color: var(--toast-fg);
+  box-shadow: 0 10px 24px rgb(23 22 58 / 0.25);
+  transform: translateX(-50%);
+  animation: drop var(--duration-base) ease-out;
+}
+
+.icon {
+  flex: none;
+  color: var(--toast-action);
+}
+
+.text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.close {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 0;
+  border-radius: var(--radius-nav);
+  background: transparent;
+  color: var(--toast-fg);
+}
+
+.close:hover {
+  background: rgb(128 128 128 / 0.2);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+}

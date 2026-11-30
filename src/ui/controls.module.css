@@ -1,0 +1,163 @@
+/* ---------- Chips (Add screen) ---------- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px 0 11px;
+  border: 1.5px solid var(--input-border);
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+  /* WCAG 2.5.8: 40px tall chips sit 8px apart, so each target has 44px+ of room. */
+}
+
+.chip:hover {
+  border-color: var(--border-strong);
+}
+
+.chipSm {
+  min-height: 36px;
+  padding: 0 12px 0 10px;
+  font-size: var(--text-sm);
+}
+
+.chipOn,
+.chipOn:hover {
+  border-color: var(--chip-on-bg);
+  background: var(--chip-on-bg);
+  color: var(--chip-on-fg);
+}
+
+.chipFilled,
+.chipFilled:hover {
+  color: var(--on-tag);
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.addChip {
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--accent);
+  font-weight: var(--weight-bold);
+  padding-left: 10px;
+}
+
+/* ---------- Segmented ---------- */
+
+.segmented {
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--segmented);
+}
+
+.segment,
+.segmentOn {
+  height: var(--tap-target);
+  border: 0;
+  border-radius: var(--radius-input);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+}
+
+.segment:hover {
+  background: rgb(255 255 255 / 0.6);
+}
+
+.segmentOn {
+  color: var(--on-primary);
+}
+
+.segmentedSm {
+  border-radius: var(--radius-input-lg);
+}
+
+.segmentedSm .segment,
+.segmentedSm .segmentOn {
+  height: 40px;
+  border-radius: var(--radius-nav);
+  font-size: 0.875rem;
+}
+
+/* ---------- Month switcher ---------- */
+
+.month {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: -12px;
+  color: var(--ink);
+}
+
+.monthLight {
+  color: var(--on-primary);
+}
+
+.monthButton {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+
+.monthButton:hover {
+  background: var(--hover);
+}
+
+.monthLight .monthButton:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.monthTitle {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+
+.monthTitleLg {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Section header ---------- */
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sectionTitle {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.sectionHeader a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}

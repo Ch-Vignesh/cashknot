@@ -1,0 +1,131 @@
+/* "Your account" uses the grouped white list from the Accounts design. */
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.groupTitle {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 0;
+  border-radius: var(--radius-panel-sm);
+  background: var(--surface);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+
+.avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: var(--weight-bold);
+}
+
+.whoText {
+  min-width: 0;
+}
+
+.whoLabel {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.whoEmail {
+  overflow: hidden;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.rowButton:hover:not(:disabled) {
+  background: var(--ground);
+}
+
+.rowButton:disabled {
+  color: var(--muted);
+  cursor: progress;
+}
+
+.rowButton svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.rowLabel {
+  flex: 1 1 auto;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.chevron,
+.chevronOpen {
+  transition: transform var(--duration-base);
+}
+
+.chevronOpen {
+  transform: rotate(90deg);
+}
+
+.expand {
+  padding: var(--space-2) var(--space-4) var(--space-4);
+}
+
+.passwordForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.formActions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.formActions > * {
+  flex: 1 1 0;
+}
+
+.formActions > .save {
+  flex: 2 1 0;
+  min-height: 48px;
+  border-radius: var(--radius-input);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+}

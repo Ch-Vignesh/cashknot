@@ -1,0 +1,529 @@
+/*
+ * Log in, Sign up and password screens. Built from the design canvas:
+ * the primary main card (28px corners), white panels (24px), inputs with
+ * 1.5px borders, Bricolage Grotesque headings and the tag-color ribbon.
+ */
+
+/* ---------- Layout: phone first ---------- */
+
+.layout {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ground);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-5) var(--space-7);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brandMark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+}
+
+.brandName {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: var(--weight-heavy);
+}
+
+.pitch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.headline {
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: var(--weight-heavy);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.lede {
+  max-width: 42ch;
+  color: var(--on-primary-muted);
+}
+
+.proof {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.ribbon {
+  display: flex;
+  gap: 3px;
+  height: 12px;
+}
+
+.ribbon span {
+  border-radius: 5px;
+}
+
+.ribbon span:nth-child(1) {
+  flex: 25 1 0;
+  background: var(--tag-shopping);
+}
+
+.ribbon span:nth-child(2) {
+  flex: 21 1 0;
+  background: var(--tag-groceries);
+}
+
+.ribbon span:nth-child(3) {
+  flex: 18.6 1 0;
+  background: var(--tag-bills);
+}
+
+.ribbon span:nth-child(4) {
+  flex: 17 1 0;
+  background: var(--tag-food);
+}
+
+.ribbon span:nth-child(5) {
+  flex: 13 1 0;
+  background: var(--tag-travel);
+}
+
+.ribbon span:nth-child(6) {
+  flex: 15 1 0;
+  background: var(--on-primary-muted);
+}
+
+.points {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: var(--weight-semibold);
+}
+
+.points li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pointIcon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.16);
+  color: var(--budget-fill);
+}
+
+.body {
+  flex: 1 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-10);
+}
+
+.body:focus {
+  outline: none;
+}
+
+.panel {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+/* ---------- Tablet: two stacked cards ---------- */
+
+@media (min-width: 640px) {
+  .layout {
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-6);
+  }
+
+  .hero {
+    width: 100%;
+    max-width: 520px;
+    padding: var(--space-7);
+    border-radius: var(--radius-card);
+  }
+
+  .body {
+    flex: none;
+    width: 100%;
+    max-width: 520px;
+    padding: var(--space-8);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+  }
+
+  .panel {
+    max-width: none;
+  }
+}
+
+/* ---------- Desktop: card and form side by side ---------- */
+
+@media (min-width: 1024px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: var(--space-6);
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .hero {
+    max-width: none;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding: var(--space-10);
+  }
+
+  .headline {
+    font-size: var(--text-display);
+  }
+
+  .lede {
+    font-size: 1.0625rem;
+  }
+
+  .points {
+    display: flex;
+  }
+
+  .body {
+    max-width: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-12) var(--space-10);
+  }
+
+  .panel {
+    max-width: 420px;
+  }
+}
+
+/* ---------- Forms ---------- */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  color: var(--muted);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Small text links such as "Forgot password?", padded out to a 44px target. */
+.inlineLink {
+  display: inline-flex;
+  align-items: center;
+  margin: -12px 0;
+  padding: 12px 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.inlineLink:hover {
+  text-decoration: underline;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+}
+
+/* A link that looks like the primary button. */
+.primaryLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-button);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.primaryLink:hover {
+  background: var(--primary-strong);
+  color: var(--on-primary);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-target);
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.switch {
+  color: var(--muted);
+  text-align: center;
+}
+
+.switch a {
+  display: inline-block;
+  padding: 12px 4px;
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.switch a:hover {
+  text-decoration: underline;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  align-self: flex-start;
+  min-height: var(--tap-target);
+  margin-left: -10px;
+  padding: 0 14px 0 6px;
+  border-radius: 22px;
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.backLink:hover {
+  background: var(--primary-soft);
+}
+
+.reveal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 0;
+  border-radius: var(--radius-nav);
+  background: transparent;
+  color: var(--muted);
+}
+
+.reveal:hover {
+  background: var(--ground);
+  color: var(--ink);
+}
+
+.capsLock {
+  color: var(--muted-strong);
+  font-weight: var(--weight-bold);
+}
+
+/* Long emails wrap only when they can't fit on a line of their own. */
+.sentTo {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Password rules ---------- */
+
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: 2px;
+  padding: var(--space-3) 14px;
+  border-radius: var(--radius-input);
+  background: var(--surface);
+}
+
+@media (min-width: 640px) {
+  .rules {
+    background: var(--ground);
+  }
+}
+
+.ruleList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 6px var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.ruleList li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ruleIcon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+
+.ruleUnmet {
+  color: var(--muted);
+}
+
+.ruleUnmet .ruleIcon {
+  border: 1.5px solid var(--border-strong);
+}
+
+.ruleMet {
+  color: var(--ink);
+}
+
+.ruleMet .ruleIcon {
+  background: var(--money-in);
+  color: var(--on-primary);
+}
+
+.strength {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.strengthBar {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.strengthBar span {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.strengthBar[data-strength='weak'] .strengthOn {
+  background: var(--danger);
+}
+
+.strengthBar[data-strength='okay'] .strengthOn {
+  background: var(--budget-fill);
+}
+
+.strengthBar[data-strength='strong'] .strengthOn {
+  background: var(--money-in);
+}
+
+.strengthLabel {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.strengthLabel strong {
+  color: var(--ink);
+}
+
+/* ---------- Splash ---------- */
+
+.splash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60dvh;
+}
+
+.splashMark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: var(--weight-heavy);
+}
+
+.splash .splashMark {
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

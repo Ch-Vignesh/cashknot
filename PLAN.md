@@ -1,0 +1,110 @@
+# CashKnot: build plan
+
+Started 28 Nov 2026. Goal: a working CashKnot on the web that you use every day from your phone
+and laptop, with your data saved in your account, so later UI updates keep it.
+
+The build spec (data model, calculation rules, screens) and the "Expenditure App Design" canvas
+(colors, type, layout) still apply. What changed on 28 Nov:
+
+| Spec said                            | Now                                                  |
+| ------------------------------------ | ---------------------------------------------------- |
+| No login, no servers                 | Email and password login, data in Supabase           |
+| Data only in the browser (IndexedDB) | Data in your Supabase account, same on every device  |
+| Works fully offline                  | App shell installs; saving will need internet        |
+| Export is the only backup            | Export stays, and moves local data into your account |
+
+**Order agreed on 28 Nov:** build the whole app first, with data kept in this browser ("local
+mode"); connect Supabase last. Until then the app opens without a login.
+
+## Where things stand
+
+| Block                        | Status  | Notes                                                        |
+| ---------------------------- | ------- | ------------------------------------------------------------ |
+| Login screens and rules      | ✅ Done | Switched off until Supabase keys are set                     |
+| Data layer                   | ✅ Done | One `Backend` interface; IndexedDB now, Supabase next        |
+| Entries (M2)                 | ✅ Done | Add, edit, delete with Undo, Quick add, inline account/tag   |
+| Calculations and Home (M3)   | ✅ Done | Sample month shows exactly the spec's numbers                |
+| Repeating entries (M4)       | ✅ Done | Engine with every edge case tested; Coming up; Subscriptions |
+| Calendar (M5)                | ✅ Done | Phone and desktop layouts, day panel, add to a day           |
+| Insights (M6)                | ✅ Done | Every section, card grid on desktop                          |
+| Accounts and settings (M7)   | ✅ Done | Accounts, payment apps, tags, budget, first-run setup        |
+| Data safety (M8, local part) | ✅ Done | JSON/CSV export, checked import, persistence, reminder       |
+| Desktop shortcuts (M9)       | ✅ Done | N, H, Enter, Esc, ← →; single letters can be switched off    |
+| Add and edit in a pop-up     | ✅ Done | Same page; full screen on phones, panel on wider screens     |
+| Light and dark mode          | ✅ Done | Follows the device, or pick Light or Dark in settings        |
+| Hide amounts                 | ✅ Done | One tap on Home, Calendar, Insights or the sidebar; or H     |
+| Wide windows                 | ✅ Done | Content fills up to 1680 px; Accounts in two columns         |
+| Polish (M9)                  | ✅ Done | Install suggestion, delete unused accounts/tags, axe passes  |
+| **Supabase data backend**    | Next    | See below                                                    |
+| **Go live**                  | Next    | Push, Pages, variables                                       |
+
+Tests: 376 unit and component tests (including randomised checks that every breakdown adds up,
+and 10,000 entries well under 100 ms) and 35 browser tests (axe accessibility and contrast
+checks in light and dark at phone and desktop widths, offline reload, export then import).
+
+## Next: connect Supabase (about 2 hours once your project is ready)
+
+You (about 20 minutes, see [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)):
+
+- [ ] Create the project and run `supabase/migrations/0001_init.sql`
+- [ ] Login settings: Confirm email off, minimum 8 characters, lowercase + uppercase + digits
+- [ ] Redirect URLs: `http://localhost:5173/**` and your GitHub Pages address
+- [ ] Put the URL and publishable key in `.env.local` (and later in GitHub variables)
+
+Me:
+
+- [ ] `src/data/supabaseBackend.ts`: the same `Backend` interface over the five tables, mapping
+      `amount_paise` ↔ `amountPaise` and so on; loaded per logged-in user
+- [ ] Switch `UserData` to it when Supabase is configured; keep IndexedDB as the local mode
+- [ ] "Move this browser's data into my account" on first login: import the local backup, giving
+      local-only ids (`food`, `unknown`…) fresh UUIDs and matching default tags by name
+- [ ] Clear cached data on log out; friendly messages when offline or a save fails
+- [ ] Browser test with a mocked Supabase REST API; manual test with two accounts (each sees only
+      their own data)
+
+## Then: go live
+
+```sh
+git init -b main
+git add .
+git commit -m "CashKnot: first working version"
+git remote add origin https://github.com/<you>/cashknot.git
+git push -u origin main
+```
+
+- [ ] Settings → Pages → Source: GitHub Actions
+- [ ] Settings → Secrets and variables → Actions → Variables: `VITE_SUPABASE_URL`,
+      `VITE_SUPABASE_PUBLISHABLE_KEY`
+- [ ] Add the Pages address to Supabase's redirect URLs
+- [ ] Manual test pass below on your phone and laptop
+
+You can also push before Supabase is ready: without the two variables the live site runs in local
+mode, storing data in each browser.
+
+## Manual test pass
+
+- [ ] New email → sign up → first-run setup → Home
+- [ ] Same email again → "An account with this email already exists"
+- [ ] Wrong password → "Email or password is incorrect"; five in a row → 30 s pause
+- [ ] Forgot password → email → link → new password works, old one doesn't
+- [ ] Close the browser and reopen → still logged in. Untick "Keep me logged in" → closing the tab
+      logs out
+- [ ] Add a ₹340 Swiggy expense on the phone → it shows on the laptop after refresh
+- [ ] Credit card bill transfer shows "Not spending" and doesn't change Spent
+- [ ] Netflix set to repeat monthly adds itself next month ("Added 1 repeating entry")
+- [ ] Second account in a private window sees none of the first account's data
+
+## Later (after go-live)
+
+- Offline queue for saves; search and filters; budgets per tag; receipts.
+- Code-split the bundle (the build warns about a 500 kB+ chunk, mostly supabase-js).
+- Native apps with Capacitor, widgets.
+
+## Risks
+
+- **Free Supabase projects pause after a week unused.** Daily use keeps it awake; Restore brings
+  it back with the data.
+- **Built-in email sends only a few emails an hour.** Connect an SMTP provider before inviting
+  others (setup guide, step 5).
+- **Local mode data lives in one browser.** Back it up from Backup and data; Home reminds you.
+- **Log out on all devices** reaches other devices within about an hour, not instantly.

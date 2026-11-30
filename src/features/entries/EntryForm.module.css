@@ -1,0 +1,326 @@
+/* The Add artboard (phone) and the Quick add panel (desktop Home). */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.compact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.compact .stack {
+  gap: var(--space-4);
+}
+
+/* Two fields side by side when there's room (Quick add). */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.compact .group {
+  gap: 6px;
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--muted);
+}
+
+.hint {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.hintCenter {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  text-align: center;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chips:focus {
+  outline: none;
+}
+
+.compact .chips {
+  gap: 6px;
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--danger);
+}
+
+.error svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* ---------- Amount ---------- */
+
+.amountField {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.compact .amountField {
+  gap: 6px;
+}
+
+.amountLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--ink);
+  color: var(--ink);
+}
+
+.amountLine:focus-within {
+  border-bottom-color: var(--accent);
+}
+
+.amountBox {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 52px;
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--input-border);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.amountBox:focus-within {
+  border-color: var(--accent);
+  outline: 3px solid var(--primary-soft);
+}
+
+.moneyIn {
+  color: var(--money-in);
+}
+
+.invalid,
+.invalid:focus-within {
+  border-color: var(--danger);
+}
+
+.amountPrefix {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: var(--weight-bold);
+}
+
+.amountBox .amountPrefix {
+  font-size: var(--text-xl);
+}
+
+.amountInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: 3.75rem;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.amountInput:focus-visible {
+  outline: none;
+}
+
+.amountBox .amountInput {
+  font-size: 1.5rem;
+  letter-spacing: 0;
+}
+
+.amountInput::placeholder {
+  color: var(--border-strong);
+}
+
+/* ---------- Notes ---------- */
+
+.noteIn,
+.noteMove {
+  padding: var(--space-3) 14px;
+  border-radius: var(--radius-input);
+  font-size: 0.875rem;
+}
+
+.noteIn {
+  background: var(--money-in-soft);
+  color: var(--money-in-strong);
+}
+
+.noteMove {
+  background: var(--segmented);
+  color: var(--ink);
+}
+
+/* ---------- Selects and date ---------- */
+
+.select,
+.dateInput {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--input-border);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+
+.select:focus-visible,
+.dateInput:focus-visible {
+  border-color: var(--accent);
+  outline: 3px solid var(--primary-soft);
+  outline-offset: 0;
+}
+
+.dateRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dateBox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 1 1 170px;
+  color: var(--muted);
+}
+
+.dateBox svg {
+  position: absolute;
+  left: 14px;
+  pointer-events: none;
+}
+
+.dateBox svg + .dateInput {
+  height: 44px;
+  padding-left: 40px;
+  border-radius: 22px;
+}
+
+.compact .dateBox {
+  flex-basis: 100%;
+}
+
+/* ---------- Inline add account / tag ---------- */
+
+.inlinePanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  flex-basis: 100%;
+  padding: 14px;
+  border-radius: var(--radius-input-lg);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+}
+
+.inlineRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  flex-basis: 100%;
+}
+
+.inlineRow > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.inlineAdd {
+  min-height: 48px;
+  border-radius: var(--radius-input);
+  background: var(--chip-on-bg);
+  color: var(--chip-on-fg);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+}
+
+.inlineAdd:hover:not(:disabled) {
+  background: var(--chip-on-bg);
+  opacity: 0.88;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-target);
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--money-in);
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.compactSave {
+  min-height: 52px;
+  border-radius: var(--radius-input-lg);
+  font-size: 1.0625rem;
+}
+
+.delete {
+  color: var(--danger);
+}
+
+.delete:hover:not(:disabled) {
+  background: var(--danger-soft);
+}

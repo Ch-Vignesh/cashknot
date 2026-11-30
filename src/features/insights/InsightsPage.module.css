@@ -1,0 +1,481 @@
+/* Insights: phone artboard first; from 640px a grid of cards (each at least 320px). */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.headerTools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.headerTools h2 {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+}
+
+.title {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.01em;
+}
+
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.mutedSmall {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.cardTitle {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+/* ---------- Breakdown ---------- */
+
+.breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px var(--space-5) var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-md);
+}
+
+.lineValue {
+  font-weight: var(--weight-semibold);
+}
+
+.moneyIn {
+  color: var(--money-in);
+}
+
+.dashed {
+  margin: 4px 0;
+  border-top: 1.5px dashed var(--input-border);
+}
+
+.totalLine {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+.bigNumber {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Saved ---------- */
+
+.savedList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.savedRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 14px var(--space-4);
+  border-radius: var(--radius-panel-sm);
+  background: var(--money-in-soft);
+}
+
+.savedTile {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--tile-received);
+  color: var(--on-tag);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.savedText {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.savedTitle {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+.savedSub {
+  font-size: var(--text-sm);
+  color: var(--money-in-muted);
+}
+
+.savedAmount {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: var(--weight-heavy);
+  color: var(--money-in-strong);
+}
+
+/* ---------- Compared ---------- */
+
+.compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.compare > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.compareValue {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: var(--weight-heavy);
+}
+
+.pillGood,
+.pillMore {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 14px var(--space-2) 10px;
+  border-radius: var(--radius-chip);
+  font-size: 0.875rem;
+  font-weight: var(--weight-bold);
+}
+
+.pillGood {
+  background: var(--money-in-soft);
+  color: var(--money-in-strong);
+}
+
+.pillMore {
+  background: var(--danger-soft);
+  color: var(--ink);
+}
+
+.pillMore svg {
+  color: var(--danger);
+}
+
+/* ---------- Last 6 months ---------- */
+
+.chart {
+  /* Labels sit on this color so the budget line passes behind them. */
+  --chart-bg: var(--ground);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.plot {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+  border-bottom: 1.5px solid var(--input-border);
+}
+
+.budgetLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1.5px dashed var(--border-strong);
+}
+
+.budgetLabel {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  padding-right: 4px;
+  background: var(--chart-bg);
+  font-size: 0.6875rem;
+  font-weight: var(--weight-semibold);
+  color: var(--muted);
+}
+
+.barColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 100%;
+}
+
+.bar,
+.barNow {
+  width: 100%;
+  border-radius: 10px 10px 4px 4px;
+}
+
+.bar {
+  background: var(--bar-past);
+}
+
+.barNow {
+  background: var(--primary);
+}
+
+.barValue,
+.barValueNow {
+  position: relative;
+  z-index: 1;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--chart-bg);
+  font-size: 0.6875rem;
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.barValue {
+  color: var(--muted);
+}
+
+.barValueNow {
+  color: var(--accent);
+}
+
+.barNames {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- By tag / account ---------- */
+
+.dot {
+  flex: none;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.tagList,
+.accountList,
+.subs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tagList li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+}
+
+.tagName {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.tagTrack {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--segmented);
+}
+
+.tagTrack span {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+}
+
+.tagAmount {
+  font-weight: var(--weight-semibold);
+  text-align: right;
+}
+
+.ribbon {
+  display: flex;
+  gap: 3px;
+  height: 16px;
+}
+
+.ribbon span {
+  min-width: 4px;
+  border-radius: 5px;
+}
+
+.accountList li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+}
+
+.accountName {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ---------- Subscriptions ---------- */
+
+.subsTotal {
+  font-weight: var(--weight-bold);
+}
+
+.subs {
+  gap: 0;
+  padding: 4px var(--space-4);
+  border-radius: var(--radius-panel-sm);
+  background: var(--primary-soft);
+}
+
+.subs li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+
+.subs li + li {
+  border-top: 1px solid var(--primary-soft-line);
+}
+
+.subText {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.subTitle {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.subSub {
+  font-size: var(--text-sm);
+  color: var(--muted-strong);
+}
+
+.subAmount {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+.manage {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+/* ---------- Tablet and desktop: card grid ---------- */
+
+@media (min-width: 640px) {
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  .card {
+    padding: var(--space-5) 22px;
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  .card .chart {
+    --chart-bg: var(--surface);
+  }
+
+  .headerTools h2 {
+    font-size: var(--text-md);
+  }
+
+  .phoneOnly {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+}

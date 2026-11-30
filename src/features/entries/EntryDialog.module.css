@@ -1,0 +1,102 @@
+/* Phones: a full-screen sheet with the Add artboard's background. */
+.dialog {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--ground);
+  color: var(--ink);
+}
+
+.dialog[open] {
+  animation: rise var(--duration-base) ease-out;
+}
+
+.dialog::backdrop {
+  background: rgb(14 13 28 / 0.5);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-5)
+    calc(var(--space-8) + env(safe-area-inset-bottom));
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.close:hover {
+  background: var(--primary-soft);
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: var(--weight-bold);
+}
+
+.spacer {
+  width: var(--tap-target);
+}
+
+.missing {
+  color: var(--muted);
+}
+
+/* Tablets and desktops: a panel sliding in from the right. */
+@media (min-width: 640px) {
+  .dialog {
+    inset: 0 0 0 auto;
+    width: min(520px, 100%);
+    border-radius: var(--radius-panel) 0 0 var(--radius-panel);
+    background: var(--surface);
+    box-shadow: -12px 0 40px rgb(14 13 28 / 0.25);
+  }
+
+  .dialog[open] {
+    animation: slide var(--duration-base) ease-out;
+  }
+
+  .inner {
+    padding: var(--space-6) var(--space-7) var(--space-8);
+  }
+
+  .close {
+    background: var(--ground);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
