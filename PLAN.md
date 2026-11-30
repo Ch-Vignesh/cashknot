@@ -37,7 +37,7 @@ mode"); connect Supabase last. Until then the app opens without a login.
 | Wide windows                  | ✅ Done | Content fills up to 1680 px; Accounts in two columns         |
 | Polish (M9)                   | ✅ Done | Install suggestion, delete unused accounts/tags, axe passes  |
 | **Supabase data backend**     | Next    | See below                                                    |
-| **Go live**                   | Partly  | On GitHub Pages in local mode; variables after the backend   |
+| **Go live**                   | ✅ Done | Login live on GitHub Pages; data per browser until backend   |
 
 Tests: 390 unit and component tests (including randomised checks that every breakdown adds up,
 and 10,000 entries well under 100 ms) and 35 browser tests (axe accessibility and contrast
@@ -63,24 +63,21 @@ Me:
 - [ ] Browser test with a mocked Supabase REST API; manual test with two accounts (each sees only
       their own data)
 
-## Then: go live
+## Go live (30 Nov)
 
-```sh
-git init -b main
-git add .
-git commit -m "CashKnot: first working version"
-git remote add origin https://github.com/<you>/cashknot.git
-git push -u origin main
-```
+Live at **https://ch-vignesh.github.io/cashknot/** (repo `Ch-Vignesh/cashknot`).
 
-- [ ] Settings → Pages → Source: GitHub Actions
-- [ ] Settings → Secrets and variables → Actions → Variables: `VITE_SUPABASE_URL`,
+- [x] Push to GitHub; Settings → Pages → Source: GitHub Actions
+- [x] Remove the expired custom domain from the `Ch-Vignesh.github.io` repo (it redirected every
+      Pages site to a domain someone else now serves)
+- [x] Settings → Secrets and variables → Actions → Variables: `VITE_SUPABASE_URL`,
       `VITE_SUPABASE_PUBLISHABLE_KEY`
-- [ ] Add the Pages address to Supabase's redirect URLs
+- [x] Supabase Site URL and redirect URLs: `https://ch-vignesh.github.io/cashknot/` (and `/**`)
 - [ ] Manual test pass below on your phone and laptop
 
-You can also push before Supabase is ready: without the two variables the live site runs in local
-mode, storing data in each browser.
+Login is live. Until the Supabase data backend is done, entries are still saved in each browser
+(not synced between devices); the "move this browser's data into my account" step will pick them
+up.
 
 ## Manual test pass
 
