@@ -51,6 +51,7 @@ test('phone: add an expense in the pop-up and see every figure update', async ({
 
   await dialog.getByLabel('Amount').fill('340');
   await dialog.getByLabel('What was it for?').fill('Swiggy');
+  await dialog.getByRole('button', { name: /More details/ }).click();
   await dialog
     .getByRole('group', { name: 'Paid from' })
     .getByRole('button', { name: 'Credit card' })
@@ -317,4 +318,47 @@ test('desktop shortcuts: N jumps to Quick add, arrows change month', async ({ pa
   await expect(page.getByRole('heading', { name: 'October 2026' })).toBeVisible();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('heading', { name: 'November 2026' })).toBeVisible();
+});
+
+test('import from notes: paste, check, import, then see it in Insights', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const fake = await setUp(page);
+  await page.goto('./accounts/import-notes');
+  await page
+    .getByLabel('Paste one month or several')
+    .fill(
+      [
+        'october',
+        '01-10-2026',
+        '120 - eggs - D',
+        '2.5 - CB - C',
+        '96072 - salary - C',
+        '1000 - sent to ravi - D',
+        '04',
+        '1500 - Fuel - CC - D',
+        '60000 - savings - CUB bank - No C/D',
+        '500 - apay wallet - D',
+        '500 - Apay wallet - C',
+      ].join('\n'),
+    );
+  await page.getByRole('button', { name: 'Read notes' }).click();
+  await expect(page.getByText('October 2026')).toBeVisible();
+  await expect(page.getByLabel('CC (credit card)')).toHaveValue('Credit card');
+  await expectNoAxeViolations(page);
+
+  await page.getByRole('button', { name: 'Import 7 entries' }).click();
+  await expect(
+    page.getByText('Imported 7 entries, with new accounts: Bank, CUB, Amazon Pay Wallet.'),
+  ).toBeVisible();
+  expect(fake.rows('entries')).toHaveLength(7);
+  expect(fake.rows('tags').map((t) => t.name)).toContain('Family & friends');
+
+  await page.goto('./insights');
+  const header = page.locator('header');
+  while (!(await header.getByText('Oct 2026').isVisible())) {
+    await page.getByRole('button', { name: 'Previous month' }).click();
+  }
+  const moneyIn = page.getByRole('heading', { name: 'Money in' }).locator('..').locator('..');
+  await expect(moneyIn).toContainText('Salary');
+  await expect(moneyIn).toContainText('Cashback');
 });

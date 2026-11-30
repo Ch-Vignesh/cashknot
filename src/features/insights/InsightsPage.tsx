@@ -8,6 +8,7 @@ import {
   daysInMonthKey,
   entriesInMonth,
   lastMonths,
+  moneyInByType,
   monthOf,
   shiftMonth,
   spentByAccount,
@@ -20,7 +21,14 @@ import { isRuleActive, nextOccurrence } from '../../domain/repeat';
 import { Amount, MonthSwitcher } from '../../ui/controls';
 import { PrivacyToggle } from '../../ui/PrivacyToggle';
 import { DESKTOP, useMediaQuery } from '../../ui/useMediaQuery';
-import { monthShort, monthTitle, monthTitleWithYear, shortDate } from '../entries/describe';
+import {
+  monthShort,
+  monthTitle,
+  monthTitleWithYear,
+  RECEIVED_LABELS,
+  shortDate,
+} from '../entries/describe';
+import { FindEntries } from './FindEntries';
 import { templateTitle, useTagShares } from '../home/homeData';
 import { BudgetBar } from '../home/summary';
 import styles from './InsightsPage.module.css';
@@ -46,6 +54,7 @@ export function InsightsPage() {
       bars: lastMonths(entries, accounts, month, 6),
       byTag: spentByTag(inMonth),
       byAccount: spentByAccount(inMonth),
+      moneyIn: moneyInByType(inMonth),
       savingsMoves: inMonth.filter(
         (e) =>
           e.kind === 'transfer' &&
@@ -138,6 +147,35 @@ export function InsightsPage() {
           )}
           <p className={styles.mutedSmall}>
             Transfers between your own accounts are never counted as spending.
+          </p>
+        </Card>
+
+        <Card title="Money in">
+          {view.moneyIn.length === 0 ? (
+            <p className={styles.muted}>No money in this month.</p>
+          ) : (
+            <ul className={styles.accountList}>
+              {view.moneyIn.map((row) => (
+                <li key={row.type}>
+                  <span className={styles.accountName}>
+                    {RECEIVED_LABELS[row.type]}
+                    <span className={styles.mutedSmall}>
+                      {' '}
+                      · {row.count} {row.count === 1 ? 'entry' : 'entries'}
+                    </span>
+                  </span>
+                  <Amount
+                    paise={row.amountPaise}
+                    prefix="+"
+                    className={`${styles.tagAmount} ${styles.moneyIn}`}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className={styles.mutedSmall}>
+            Cashback and refunds lower what you actually spent. Salary, interest and money from
+            family or friends are shown on their own.
           </p>
         </Card>
 
@@ -297,6 +335,8 @@ export function InsightsPage() {
             </>
           )}
         </Card>
+
+        <FindEntries entries={view.inMonth} today={today} wide={desktop} />
 
         <Card
           title="Subscriptions"

@@ -2,7 +2,9 @@ import { DEFAULT_SETTINGS } from '../db/defaults';
 import { isLocalDate } from '../domain/dates';
 import { paiseToInput } from '../domain/money';
 import type { Entry } from '../domain/types';
+import { entriesInMonth, monthOf, totals } from '../domain/calc';
 import type { Snapshot } from './backend';
+import { toXlsx, type Cell } from './xlsx';
 
 /**
  * Backups: a full JSON copy of every table (with a schema version) and a CSV
@@ -183,4 +185,119 @@ export function needsBackupReminder(snapshot: Snapshot, now: Date = new Date()):
   const since = last ?? '';
   const added = snapshot.entries.filter((e) => e.deletedAt === null && e.createdAt > since).length;
   return added >= 20;
+}
+
+const MONEY_IN_NAMES: Record<string, string> = {
+  salary: 'Salary',
+  interest: 'Interest',
+  family: 'From family or friends',
+  income: 'Other income',
+  cashback: 'Cashback',
+  refund: 'Refund',
+};
+
+/**
+ * An Excel workbook: every entry (with real dates and amounts, so sorting and
+ * sums work), and a month-by-month summary.
+ */
+export function toExcel(snapshot: Snapshot): Uint8Array {
+  const account = new Map(snapshot.accounts.map((a) => [a.id, a.name]));
+  const tag = new Map(snapshot.tags.map((t) => [t.id, t.name]));
+  const rule = new Map(snapshot.repeatRules.map((r) => [r.id, r.frequency]));
+  const live = snapshot.entries
+    .filter((e) => e.deletedAt === null)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt));
+
+  const header: Cell[] = [
+    'Date',
+    'Type',
+    'Kind',
+    'Amount (₹)',
+    'Title',
+    'Tags',
+    'Account',
+    'Via',
+    'From',
+    'To',
+    'Repeats',
+  ].map((h) => ({ header: h }));
+  const entryRows: Cell[][] = live.map((e) => {
+    const repeats = e.repeatRuleId ? (rule.get(e.repeatRuleId) ?? '') : '';
+    const amount = { money: e.amountPaise / 100 };
+    if (e.kind === 'spent') {
+      const tags = e.tagIds.map((id) => tag.get(id) ?? '');
+      return [
+        { date: e.date },
+        'Spent',
+        tags[0] ?? '',
+        amount,
+        e.title,
+        tags.join('; '),
+        account.get(e.accountId) ?? '',
+        e.via ?? '',
+        '',
+        '',
+        repeats,
+      ];
+    }
+    if (e.kind === 'received') {
+      return [
+        { date: e.date },
+        'Money in',
+        MONEY_IN_NAMES[e.receivedType] ?? e.receivedType,
+        amount,
+        e.title,
+        '',
+        account.get(e.accountId) ?? '',
+        e.via ?? '',
+        '',
+        '',
+        repeats,
+      ];
+    }
+    return [
+      { date: e.date },
+      'Transfer',
+      '',
+      amount,
+      e.title,
+      '',
+      '',
+      '',
+      account.get(e.fromAccountId) ?? '',
+      account.get(e.toAccountId) ?? '',
+      repeats,
+    ];
+  });
+
+  const months = [...new Set(live.map((e) => monthOf(e.date)))].sort();
+  const monthRows: Cell[][] = months.map((month) => {
+    const sums = totals(entriesInMonth(snapshot.entries, month), snapshot.accounts);
+    return [
+      month,
+      { money: sums.spentPaise / 100 },
+      { money: sums.gotBackPaise / 100 },
+      { money: sums.actuallySpentPaise / 100 },
+      { money: sums.incomePaise / 100 },
+      { money: sums.savedPaise / 100 },
+    ];
+  });
+
+  return toXlsx([
+    {
+      name: 'Entries',
+      rows: [header, ...entryRows],
+      widths: [13, 10, 22, 13, 32, 26, 20, 14, 18, 18, 10],
+    },
+    {
+      name: 'Months',
+      rows: [
+        ['Month', 'Spent', 'Cashback and refunds', 'Actually spent', 'Money in', 'Saved'].map(
+          (h) => ({ header: h }),
+        ),
+        ...monthRows,
+      ],
+      widths: [10, 14, 22, 16, 14, 14],
+    },
+  ]);
 }

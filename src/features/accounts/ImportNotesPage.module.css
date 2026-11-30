@@ -1,0 +1,180 @@
+/* Import from notes: paste, check, import. */
+
+.notes {
+  width: 100%;
+  min-height: 200px;
+  padding: var(--space-3);
+  border: 1.5px solid var(--input-border);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.months {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.months li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+}
+
+.monthName {
+  font-weight: var(--weight-semibold);
+}
+
+.skipped summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: var(--weight-semibold);
+}
+
+.skipped ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.names {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .names {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.listHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.onlyCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto 3.5rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    'check date title amount'
+    'check select select select'
+    'check note note note';
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2) var(--space-1);
+  border-top: 1px solid var(--line);
+}
+
+.row > input {
+  grid-area: check;
+  align-self: start;
+  margin-top: 2px;
+}
+
+.rowDate {
+  grid-area: date;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.rowTitle {
+  grid-area: title;
+  overflow: hidden;
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowAmount {
+  grid-area: amount;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+}
+
+.rowSelect {
+  grid-area: select;
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border: 1.5px solid var(--input-border);
+  border-radius: var(--radius-nav);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+.rowNote {
+  grid-area: note;
+  color: var(--muted-strong);
+  font-size: 0.8125rem;
+}
+
+.rowCheck {
+  background: var(--primary-soft);
+}
+
+.rowOff .rowTitle,
+.rowOff .rowAmount,
+.rowOff .rowDate {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+@media (min-width: 900px) {
+  .row {
+    grid-template-columns: auto 4rem minmax(0, 1fr) 7rem 15rem;
+    grid-template-areas:
+      'check date title amount select'
+      'check note note note note';
+  }
+
+  .rowAmount {
+    text-align: right;
+  }
+}
+
+.footer {
+  position: sticky;
+  /* Above the phone's bottom bar; at the bottom of the window on wider screens. */
+  bottom: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom) + var(--space-3));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-panel-sm);
+  background: var(--surface);
+  box-shadow: 0 6px 24px rgb(23 22 58 / 0.14);
+}
+
+@media (min-width: 640px) {
+  .footer {
+    bottom: var(--space-3);
+  }
+}

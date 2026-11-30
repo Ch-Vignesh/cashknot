@@ -1,6 +1,7 @@
 import { addDays } from 'date-fns';
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { useData, useLookups, useSnapshot } from '../../data/dataContext';
+import { GOT_BACK_TYPES } from '../../domain/calc';
 import { isLocalDate, parseLocalDate, toLocalDate } from '../../domain/dates';
 import { paiseToInput, parseAmount, type ParseAmountResult } from '../../domain/money';
 import type {
@@ -15,7 +16,7 @@ import type {
 import { Button } from '../../ui/Button';
 import { AddChip, Chip, Segmented, type SegmentOption } from '../../ui/controls';
 import { Field } from '../../ui/Field';
-import { AlertIcon, CalendarIcon } from '../../ui/icons';
+import { AlertIcon, CalendarIcon, ChevronRightIcon } from '../../ui/icons';
 import { Notice } from '../../ui/Notice';
 import { useToast } from '../../ui/toastContext';
 import { RECEIVED_LABELS } from './describe';
@@ -34,7 +35,15 @@ const REPEAT_OPTIONS: readonly SegmentOption<RepeatChoice>[] = [
   { value: 'yearly', label: 'Yearly', color: 'var(--primary)' },
 ];
 
-const RECEIVED_TYPES: readonly ReceivedType[] = ['cashback', 'refund', 'income'];
+/** Cashback first: it's the most common money in day to day. */
+const RECEIVED_TYPES: readonly ReceivedType[] = [
+  'cashback',
+  'refund',
+  'salary',
+  'interest',
+  'family',
+  'income',
+];
 
 const SAVE_LABELS: Record<EntryKind, string> = {
   spent: 'Save expense',
@@ -223,6 +232,8 @@ export function EntryForm({
   const [pending, setPending] = useState(false);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  // Account and payment app: one tap away, so the form stays short.
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const localAmountRef = useRef<HTMLInputElement | null>(null);
 
   const update = (patch: Partial<FormState>) => {
@@ -236,6 +247,12 @@ export function EntryForm({
   const selectedAccount = accountsById.get(state.accountId);
   const showVia = state.kind !== 'transfer' && selectedAccount?.type === 'bank';
   const problems = submitted ? findProblems(state, accountsById) : {};
+  const showDetails = detailsOpen || Boolean(problems.account);
+  const detailsSummary = selectedAccount
+    ? `${state.kind === 'received' ? 'Into' : 'From'} ${selectedAccount.name}${
+        showVia && state.via ? ` via ${state.via}` : ''
+      }`
+    : 'Pick an account';
   const ids = {
     amount: `${uid}-amount`,
     title: `${uid}-title`,
@@ -249,9 +266,9 @@ export function EntryForm({
     state.kind === 'transfer'
       ? transferNote(accountsById.get(state.fromId), accountsById.get(state.toId))
       : state.kind === 'received'
-        ? state.receivedType === 'income'
-          ? 'Income is shown as money in. It doesn’t change your spending.'
-          : 'This lowers what you actually spent this month.'
+        ? GOT_BACK_TYPES.has(state.receivedType)
+          ? 'This lowers what you actually spent this month.'
+          : 'This is shown as money in. It doesn’t change your spending.'
         : null;
 
   async function save(another: boolean) {
@@ -441,43 +458,7 @@ export function EntryForm({
               />
             ) : null}
           </div>
-        ) : (
-          <div className={styles.stack}>
-            <ChipGroup
-              label={state.kind === 'received' ? 'Received in' : 'Paid from'}
-              id={ids.account}
-              error={problems.account}
-            >
-              {accounts.map((account) => (
-                <Chip
-                  key={account.id}
-                  dot={account.color}
-                  pressed={state.accountId === account.id}
-                  onClick={() => update({ accountId: account.id, via: null })}
-                >
-                  {account.name}
-                </Chip>
-              ))}
-              <NewAccount
-                accounts={accounts}
-                onAdded={(account) => update({ accountId: account.id, via: null })}
-              />
-            </ChipGroup>
-            {showVia ? (
-              <ChipGroup label="Via (optional)">
-                {settings.paymentApps.map((app) => (
-                  <Chip
-                    key={app}
-                    pressed={state.via === app}
-                    onClick={() => update({ via: state.via === app ? null : app })}
-                  >
-                    {app}
-                  </Chip>
-                ))}
-              </ChipGroup>
-            ) : null}
-          </div>
-        )
+        ) : null
       ) : compact ? (
         <div className={styles.pair}>
           <SelectField
@@ -587,6 +568,64 @@ export function EntryForm({
           </div>
         )}
       </div>
+
+      {state.kind !== 'transfer' && !compact ? (
+        <div className={styles.details}>
+          <button
+            type="button"
+            className={styles.detailsToggle}
+            aria-expanded={showDetails}
+            aria-controls={`${uid}-details`}
+            onClick={() => setDetailsOpen((open) => !open)}
+          >
+            <span className={styles.detailsLabel}>More details</span>
+            <span className={styles.detailsSummary}>{detailsSummary}</span>
+            <ChevronRightIcon
+              size={18}
+              className={showDetails ? styles.chevronOpen : styles.chevron}
+            />
+          </button>
+          {showDetails ? (
+            <div id={`${uid}-details`}>
+              <div className={styles.stack}>
+                <ChipGroup
+                  label={state.kind === 'received' ? 'Received in' : 'Paid from'}
+                  id={ids.account}
+                  error={problems.account}
+                >
+                  {accounts.map((account) => (
+                    <Chip
+                      key={account.id}
+                      dot={account.color}
+                      pressed={state.accountId === account.id}
+                      onClick={() => update({ accountId: account.id, via: null })}
+                    >
+                      {account.name}
+                    </Chip>
+                  ))}
+                  <NewAccount
+                    accounts={accounts}
+                    onAdded={(account) => update({ accountId: account.id, via: null })}
+                  />
+                </ChipGroup>
+                {showVia ? (
+                  <ChipGroup label="Via (optional)">
+                    {settings.paymentApps.map((app) => (
+                      <Chip
+                        key={app}
+                        pressed={state.via === app}
+                        onClick={() => update({ via: state.via === app ? null : app })}
+                      >
+                        {app}
+                      </Chip>
+                    ))}
+                  </ChipGroup>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       {entry?.repeatRuleId ? (
         <div className={styles.group}>

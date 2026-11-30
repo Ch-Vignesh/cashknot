@@ -62,6 +62,16 @@ The workflow copies `index.html` to `404.html`, so reloading a deep link such as
   screens. Esc, the close button or the phone's back gesture closes it.
 - **Hide amounts** for using CashKnot in public: one tap (or H on a keyboard) turns every amount
   into ₹••••, and it stays hidden on that device until you show them again.
+- **Import from notes** (Accounts → Backup and data): paste months of plain-text notes like
+  “195 - eggs - D”, “2.1 - CB - C” or “60000 - savings - CUB bank - No C/D”, check the preview
+  (anything doubtful is marked), and import. Lines already in CashKnot are left out.
+- **Export** a full backup (JSON), an Excel workbook (every entry plus a summary per month), or a
+  CSV of entries.
+- **Money in by kind**: salary, interest, from family or friends, other income, cashback and
+  refunds. Only cashback and refunds lower “actually spent”. Insights shows money in by kind,
+  and **Find entries** lists a month’s entries for any tag, kind or account.
+- The add form keeps the account and payment app behind **More details**, set to the last one
+  used.
 - **Profile and settings** (the avatar on Home, or the bottom of the sidebar): your name for the
   Home greeting, change password, account info, preferences and log out.
 - Light by default on every device. Dark is a switch in Profile and settings → Appearance.

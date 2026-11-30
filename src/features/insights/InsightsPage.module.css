@@ -479,3 +479,26 @@
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   }
 }
+
+/* ---------- Find entries ---------- */
+
+.findLabel {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--muted);
+}
+
+.findSelect {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--input-border);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-base);
+}
+
+.findTotal {
+  font-weight: var(--weight-semibold);
+}

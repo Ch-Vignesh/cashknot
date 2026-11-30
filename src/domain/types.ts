@@ -17,7 +17,12 @@ export type Paise = number;
 
 export type EntryKind = 'spent' | 'received' | 'transfer';
 
-export type ReceivedType = 'cashback' | 'refund' | 'income';
+/**
+ * Kinds of money in. Cashback and refunds lower "actually spent"; the rest
+ * (salary, interest, money from family or friends, other income) is money in,
+ * shown on its own and never subtracted from spending.
+ */
+export type ReceivedType = 'cashback' | 'refund' | 'salary' | 'interest' | 'family' | 'income';
 
 interface EntryBase {
   /** `crypto.randomUUID()` */

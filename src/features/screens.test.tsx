@@ -217,6 +217,25 @@ describe('Insights', () => {
     );
   });
 
+  it('shows money in by kind, and finds the month’s entries for a tag or kind', async () => {
+    const { user } = renderApp('/insights');
+    const moneyIn = (await screen.findByRole('heading', { name: 'Money in' })).closest('section')!;
+    expect(within(moneyIn).getByText('Cashback')).toBeInTheDocument();
+    expect(within(moneyIn).getByText('Refund')).toBeInTheDocument();
+
+    const find = screen.getByRole('region', { name: 'Find entries' });
+    const show = within(find).getByLabelText('Show this month’s');
+    await user.selectOptions(
+      show,
+      within(show).getByRole('option', { name: 'Refund (lowers spending)' }),
+    );
+    expect(within(find).getByText(/^1 entry: ₹349 in$/)).toBeInTheDocument();
+    expect(within(find).getByText('Amazon refund')).toBeInTheDocument();
+
+    await user.selectOptions(show, within(show).getByRole('option', { name: 'Subscriptions' }));
+    expect(within(find).getByText(/^\d+ (entry|entries): ₹[\d,]+ spent$/)).toBeInTheDocument();
+  });
+
   it('lists spending by account, adding up to Spent', async () => {
     renderApp('/insights');
     await screen.findByText('₹443 a month');

@@ -18,6 +18,7 @@ import {
   spentByAccount,
   spentByTag,
   subscriptionsPerMonthPaise,
+  moneyInByType,
   topWithOther,
   totals,
 } from './calc';
@@ -29,7 +30,7 @@ import {
   SAMPLE_TAGS,
   SAMPLE_TODAY,
 } from './sample';
-import type { Account, Entry, LocalDate, RepeatRule } from './types';
+import type { Account, Entry, LocalDate, ReceivedType, RepeatRule } from './types';
 
 const rupees = (value: number) => value * 100;
 const NOV = '2026-11';
@@ -59,7 +60,7 @@ const spend = (date: LocalDate, amount: number, accountId = 'a', tagIds = ['food
 const receive = (
   date: LocalDate,
   amount: number,
-  receivedType: 'cashback' | 'refund' | 'income' = 'refund',
+  receivedType: ReceivedType = 'refund',
 ): Entry => ({
   ...base(date),
   kind: 'received',
@@ -592,5 +593,40 @@ describe('sample data', () => {
 
   it('has nothing after today', () => {
     expect(SAMPLE_ENTRIES.every((e) => e.date <= SAMPLE_TODAY)).toBe(true);
+  });
+});
+
+describe('kinds of money in', () => {
+  const entries = [
+    spend('2026-10-02', 1000),
+    receive('2026-10-03', 100, 'cashback'),
+    receive('2026-10-04', 50, 'refund'),
+    receive('2026-10-07', 96072, 'salary'),
+    receive('2026-10-08', 13, 'interest'),
+    receive('2026-10-09', 1000, 'family'),
+    receive('2026-10-10', 910, 'income'),
+  ];
+
+  it('only cashback and refunds lower actually spent; the rest is money in', () => {
+    expect(totals(entries, [])).toMatchObject({
+      spentPaise: rupees(1000),
+      gotBackPaise: rupees(150),
+      actuallySpentPaise: rupees(850),
+      incomePaise: rupees(96072 + 13 + 1000 + 910),
+    });
+    const day = dayTotals(entries, '2026-10');
+    expect(day.get('2026-10-07')?.gotBackPaise).toBe(0);
+    expect(day.get('2026-10-03')?.gotBackPaise).toBe(rupees(100));
+  });
+
+  it('adds up money in per kind, largest first', () => {
+    expect(moneyInByType([...entries, receive('2026-10-20', 2, 'cashback')])).toEqual([
+      { type: 'salary', amountPaise: rupees(96072), count: 1 },
+      { type: 'family', amountPaise: rupees(1000), count: 1 },
+      { type: 'income', amountPaise: rupees(910), count: 1 },
+      { type: 'cashback', amountPaise: rupees(102), count: 2 },
+      { type: 'refund', amountPaise: rupees(50), count: 1 },
+      { type: 'interest', amountPaise: rupees(13), count: 1 },
+    ]);
   });
 });

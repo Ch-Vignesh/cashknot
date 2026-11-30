@@ -11,7 +11,7 @@
  *
  * Pure TypeScript: no React, no database.
  */
-import type { Account, Entry, LocalDate, Paise, RepeatRule } from './types';
+import type { Account, Entry, LocalDate, Paise, RepeatRule, ReceivedType } from './types';
 
 /** A calendar month, `YYYY-MM`. Also the period key of monthly repeat rules. */
 export type MonthKey = string;
@@ -79,6 +79,25 @@ export function entriesOnDay(entries: readonly Entry[], date: LocalDate): Entry[
 // Totals
 // ---------------------------------------------------------------------------
 
+/** Money in that lowers "actually spent". Every other kind is income. */
+export const GOT_BACK_TYPES: ReadonlySet<ReceivedType> = new Set<ReceivedType>([
+  'cashback',
+  'refund',
+]);
+
+/** Every kind of money in, in the order screens list them. */
+export const RECEIVED_TYPES: readonly ReceivedType[] = [
+  'salary',
+  'interest',
+  'family',
+  'income',
+  'cashback',
+  'refund',
+];
+
+const isGotBack = (entry: Entry): boolean =>
+  entry.kind === 'received' && GOT_BACK_TYPES.has(entry.receivedType);
+
 export interface Totals {
   /** Sum of spent entries. */
   spentPaise: Paise;
@@ -86,7 +105,7 @@ export interface Totals {
   gotBackPaise: Paise;
   /** Spent − got back. Can go below zero. */
   actuallySpentPaise: Paise;
-  /** Received entries of type income. Shown on its own, never subtracted. */
+  /** Salary, interest, money from family or friends, other income. Never subtracted. */
   incomePaise: Paise;
   /** Transfers into savings accounts from other accounts, minus transfers out of them. */
   savedPaise: Paise;
@@ -128,8 +147,8 @@ export function totals(entries: readonly Entry[], accounts: readonly Account[]):
         spentPaise += entry.amountPaise;
         break;
       case 'received':
-        if (entry.receivedType === 'income') incomePaise += entry.amountPaise;
-        else gotBackPaise += entry.amountPaise;
+        if (isGotBack(entry)) gotBackPaise += entry.amountPaise;
+        else incomePaise += entry.amountPaise;
         break;
       case 'transfer':
         savedPaise += savedChange(entry, savings);
@@ -146,15 +165,30 @@ export function totals(entries: readonly Entry[], accounts: readonly Account[]):
   };
 }
 
+/** Money in per kind over the entries passed in, largest first; kinds with nothing are left out. */
+export function moneyInByType(
+  entries: readonly Entry[],
+): Array<{ type: ReceivedType; amountPaise: Paise; count: number }> {
+  const byType = new Map<ReceivedType, { amountPaise: Paise; count: number }>();
+  for (const entry of entries) {
+    if (!isLive(entry) || entry.kind !== 'received') continue;
+    const sum = byType.get(entry.receivedType) ?? { amountPaise: 0, count: 0 };
+    sum.amountPaise += entry.amountPaise;
+    sum.count += 1;
+    byType.set(entry.receivedType, sum);
+  }
+  return [...byType]
+    .map(([type, sum]) => ({ type, ...sum }))
+    .sort((a, b) => b.amountPaise - a.amountPaise);
+}
+
 /** Actually spent (spent − got back) over the given entries. */
 function actuallySpent(entries: Iterable<Entry>): Paise {
   let total = 0;
   for (const entry of entries) {
     if (!isLive(entry)) continue;
     if (entry.kind === 'spent') total += entry.amountPaise;
-    else if (entry.kind === 'received' && entry.receivedType !== 'income') {
-      total -= entry.amountPaise;
-    }
+    else if (isGotBack(entry)) total -= entry.amountPaise;
   }
   return total;
 }
@@ -357,9 +391,7 @@ export function dayTotals(entries: readonly Entry[], month: MonthKey): Map<Local
     const day = byDay.get(entry.date) ?? { spentPaise: 0, gotBackPaise: 0, entryCount: 0 };
     day.entryCount += 1;
     if (entry.kind === 'spent') day.spentPaise += entry.amountPaise;
-    if (entry.kind === 'received' && entry.receivedType !== 'income') {
-      day.gotBackPaise += entry.amountPaise;
-    }
+    if (isGotBack(entry)) day.gotBackPaise += entry.amountPaise;
     byDay.set(entry.date, day);
   }
   return byDay;

@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent } from 'react';
+import { Link } from 'react-router';
 import { useData } from '../../data/dataContext';
-import { parseBackup, toBackupJson, toCsv, type ParsedBackup } from '../../data/backup';
+import { parseBackup, toBackupJson, toCsv, toExcel, type ParsedBackup } from '../../data/backup';
 import { sampleSnapshot } from '../../data/sampleSnapshot';
 import { Button } from '../../ui/Button';
 import { Notice } from '../../ui/Notice';
@@ -8,7 +9,7 @@ import { LocalDataOffer } from '../move-local/LocalDataOffer';
 import { SettingsHeader } from './parts';
 import styles from './settings.module.css';
 
-function download(name: string, content: string, type: string) {
+function download(name: string, content: BlobPart, type: string) {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const link = document.createElement('a');
   link.href = url;
@@ -38,6 +39,15 @@ export function BackupPage() {
   function exportCsv() {
     download(`cashknot-entries-${today}.csv`, toCsv(state.data), 'text/csv;charset=utf-8');
     setMessage('Entries downloaded as CSV. It opens in Excel or Google Sheets.');
+  }
+
+  function exportExcel() {
+    download(
+      `cashknot-${today}.xlsx`,
+      toExcel(state.data) as Uint8Array<ArrayBuffer>,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    setMessage('Downloaded for Excel: every entry, and a summary of each month.');
   }
 
   async function onFile(event: ChangeEvent<HTMLInputElement>) {
@@ -114,10 +124,26 @@ export function BackupPage() {
           <Button className={styles.compactPrimary} onClick={() => void exportJson()}>
             Full backup (JSON)
           </Button>
+          <Button variant="secondary" onClick={exportExcel}>
+            Excel (.xlsx)
+          </Button>
           <Button variant="secondary" onClick={exportCsv}>
             Entries (CSV)
           </Button>
         </div>
+      </section>
+
+      <section className={styles.card} aria-labelledby="notes-heading">
+        <h2 id="notes-heading" className={styles.softTitle}>
+          Import from your notes
+        </h2>
+        <p className={styles.mutedSmall}>
+          Kept your spending in notes, like “195 - eggs - D”? Paste them in, check what was read,
+          and import months at once.
+        </p>
+        <Link to="/accounts/import-notes" className={styles.linkButton}>
+          Import from notes
+        </Link>
       </section>
 
       <section className={styles.card} aria-labelledby="import-heading">

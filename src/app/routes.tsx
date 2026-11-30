@@ -3,6 +3,7 @@ import { UserData } from '../data/UserData';
 import { AccountsPage } from '../features/accounts/AccountsPage';
 import { BackupPage } from '../features/accounts/BackupPage';
 import { BudgetPage } from '../features/accounts/BudgetPage';
+import { ImportNotesPage } from '../features/accounts/ImportNotesPage';
 import { SubscriptionsPage } from '../features/accounts/SubscriptionsPage';
 import { TagsPage } from '../features/accounts/TagsPage';
 import { AddEntryPage, EditEntryPage } from '../features/add-entry/AddEntryPage';
@@ -32,6 +33,7 @@ export const appRoutes: RouteObject[] = [
   { path: 'accounts/budget', element: <BudgetPage /> },
   { path: 'accounts/subscriptions', element: <SubscriptionsPage /> },
   { path: 'accounts/backup', element: <BackupPage /> },
+  { path: 'accounts/import-notes', element: <ImportNotesPage /> },
   { path: 'profile', element: <ProfilePage /> },
   { path: '*', element: <NotFoundPage /> },
 ];

@@ -39,8 +39,8 @@ mode"); connect Supabase last. Until then the app opens without a login.
 | **Supabase data backend**     | ✅ Done | Data in your account, same on every device; see below        |
 | **Go live**                   | ✅ Done | Live on GitHub Pages with login and Supabase data            |
 
-Tests: 405 unit and component tests (including randomised checks that every breakdown adds up,
-and 10,000 entries well under 100 ms) and 35 browser tests (axe accessibility and contrast
+Tests: 429 unit and component tests (including randomised checks that every breakdown adds up,
+and 10,000 entries well under 100 ms) and 36 browser tests (axe accessibility and contrast
 checks in light and dark at phone and desktop widths, offline reload, export then import).
 
 ## Supabase data backend (done 1 Dec)
@@ -86,12 +86,17 @@ Login and Supabase data are live.
 - [ ] Netflix set to repeat monthly adds itself next month ("Added 1 repeating entry")
 - [ ] Second account in a private window sees none of the first account's data
 
-## Next
+## Import, export and money in (1 Dec)
 
-- **Import past notes:** paste a month of plain-text notes ("195 - eggs - D", "2.1 - CB - C",
-  "60000 - savings - CUB bank - No C/D"…) and get entries with tags, after a preview to fix
-  anything.
-- **Export to Excel (.xlsx)** next to the JSON and CSV downloads.
+- [x] `0002_more_money_in_kinds.sql`: salary, interest and from family or friends as kinds of
+      money in (run it in the SQL Editor before using them)
+- [x] Only cashback and refunds lower "actually spent"; the rest is money in
+- [x] Import from notes: `domain/notesImport.ts` reads the notes, `data/notesPlan.ts` matches
+      accounts and tags, the screen previews and imports. Checked against three real months: every
+      amount line read, and September's totals match the notes' own to the paisa
+- [x] Excel export (`data/xlsx.ts`, no library): Entries and Months sheets
+- [x] Add form: account and payment app behind More details
+- [x] Insights: Money in by kind, and Find entries (one dropdown: tag, kind or account)
 
 ## Later (after go-live)
 

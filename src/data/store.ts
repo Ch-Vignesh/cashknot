@@ -48,7 +48,7 @@ function upsertMany<T extends { id: string }>(list: readonly T[], items: readonl
 }
 
 /** The first palette color nobody uses yet, else the extras in turn. */
-function nextColor(used: readonly string[]): string {
+export function nextColor(used: readonly string[]): string {
   const taken = new Set(used.map((c) => c.toUpperCase()));
   const free = [...EXTRA_COLORS, ...PICKABLE_COLORS].find((c) => !taken.has(c.toUpperCase()));
   return free ?? EXTRA_COLORS[used.length % EXTRA_COLORS.length] ?? '#5EE0D0';
@@ -330,6 +330,29 @@ export class DataStore {
       settings: this.data.settings,
     };
     await this.commit(merged, () => this.backend.replaceAll(merged));
+  }
+
+  /**
+   * Adds imported entries with any new accounts and tags they need, in one
+   * change. Accounts and tags may also be updated (for example marked as
+   * savings).
+   */
+  async addImported(input: {
+    accounts: readonly Account[];
+    tags: readonly Tag[];
+    entries: readonly Entry[];
+  }): Promise<void> {
+    const next: Snapshot = {
+      ...this.data,
+      accounts: upsertMany(this.data.accounts, input.accounts),
+      tags: upsertMany(this.data.tags, input.tags),
+      entries: upsertMany(this.data.entries, input.entries),
+    };
+    await this.commit(next, async () => {
+      for (const account of input.accounts) await this.backend.putAccount(account);
+      for (const tag of input.tags) await this.backend.putTag(tag);
+      if (input.entries.length > 0) await this.backend.putEntries(input.entries);
+    });
   }
 
   /** Back to a fresh start: default tags and settings, nothing else. */

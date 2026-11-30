@@ -30,9 +30,12 @@ export interface EntryView {
 }
 
 export const RECEIVED_LABELS: Record<ReceivedType, string> = {
+  salary: 'Salary',
+  interest: 'Interest',
+  family: 'From family or friends',
+  income: 'Other income',
   cashback: 'Cashback',
   refund: 'Refund',
-  income: 'Income',
 };
 
 export interface DescribeLookups {

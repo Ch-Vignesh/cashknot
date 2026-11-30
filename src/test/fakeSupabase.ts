@@ -112,6 +112,15 @@ export function createFakeSupabase(): FakeSupabase {
       if (typeof row.title !== 'string')
         throw new DbError(400, '23502', 'null value in column "title"');
 
+      // supabase/migrations/0002_more_money_in_kinds.sql
+      const receivedTypes = ['cashback', 'refund', 'income', 'salary', 'interest', 'family'];
+      if (row.received_type && !receivedTypes.includes(String(row.received_type))) {
+        throw new DbError(
+          400,
+          '23514',
+          'new row violates check constraint "entries_received_type_check"',
+        );
+      }
       const kind = row.kind;
       const n = tagIds.length;
       const shapeOk =

@@ -86,7 +86,13 @@ describe('EntryForm', () => {
 
   it('defaults to the last account used and saves an expense with Unknown when no tag is picked', async () => {
     const { user, backend } = setup();
-    const paidFrom = await screen.findByRole('group', { name: 'Paid from' });
+    // The account is one tap away, under More details, with a summary on the button.
+    const details = await screen.findByRole('button', { name: /More details/ });
+    expect(details).toHaveTextContent('From Credit card');
+    expect(details).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('group', { name: 'Paid from' })).not.toBeInTheDocument();
+    await user.click(details);
+    const paidFrom = screen.getByRole('group', { name: 'Paid from' });
     expect(within(paidFrom).getByRole('button', { name: 'Credit card' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -119,6 +125,7 @@ describe('EntryForm', () => {
       'true',
     );
 
+    await user.click(screen.getByRole('button', { name: /More details/ }));
     await user.click(
       within(screen.getByRole('group', { name: 'Paid from' })).getByRole('button', { name: 'SBI' }),
     );
@@ -177,7 +184,8 @@ describe('EntryForm', () => {
 
   it('adds an account inline and selects it straight away', async () => {
     const { user, backend } = setup();
-    await user.click(await screen.findByRole('button', { name: 'Account' }));
+    await user.click(await screen.findByRole('button', { name: /More details/ }));
+    await user.click(screen.getByRole('button', { name: 'Account' }));
     await user.type(screen.getByLabelText('New account name'), 'HDFC');
     await user.click(screen.getByRole('button', { name: 'Add and use this account' }));
 

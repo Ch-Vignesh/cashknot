@@ -441,3 +441,24 @@
 .danger {
   color: var(--danger);
 }
+
+/* A link that looks like a secondary button (Backup and data → Import from notes). */
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border: 1.5px solid var(--input-border);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.linkButton:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
