@@ -62,6 +62,12 @@ The workflow copies `index.html` to `404.html`, so reloading a deep link such as
   screens. Esc, the close button or the phone's back gesture closes it.
 - **Hide amounts** for using CashKnot in public: one tap (or H on a keyboard) turns every amount
   into ₹••••, and it stays hidden on that device until you show them again.
+- **Works offline**: the app opens from a copy kept on the device; changes made offline wait
+  (“Offline · 2 waiting to sync”) and upload by themselves when the connection is back.
+- **iPhone widget** (Profile and settings → iPhone): a Home Screen and lock screen widget through
+  the free Scriptable app, with tap-to-add that also works offline. Built from `widget/scriptable`
+  into `dist/widget/cashknot-widget.js` on every deploy; the one-time loader script fetches it, so
+  widget fixes arrive with website updates.
 - **Import from notes** (Accounts → Backup and data): paste months of plain-text notes like
   “195 - eggs - D”, “2.1 - CB - C” or “60000 - savings - CUB bank - No C/D”, check the preview
   (anything doubtful is marked), and import. Lines already in CashKnot are left out.

@@ -39,8 +39,8 @@ mode"); connect Supabase last. Until then the app opens without a login.
 | **Supabase data backend**     | ✅ Done | Data in your account, same on every device; see below        |
 | **Go live**                   | ✅ Done | Live on GitHub Pages with login and Supabase data            |
 
-Tests: 429 unit and component tests (including randomised checks that every breakdown adds up,
-and 10,000 entries well under 100 ms) and 36 browser tests (axe accessibility and contrast
+Tests: 448 unit and component tests (including randomised checks that every breakdown adds up,
+and 10,000 entries well under 100 ms) and 37 browser tests (axe accessibility and contrast
 checks in light and dark at phone and desktop widths, offline reload, export then import).
 
 ## Supabase data backend (done 1 Dec)
@@ -97,6 +97,20 @@ Login and Supabase data are live.
 - [x] Excel export (`data/xlsx.ts`, no library): Entries and Months sheets
 - [x] Add form: account and payment app behind More details
 - [x] Insights: Money in by kind, and Find entries (one dropdown: tag, kind or account)
+
+## Offline and the iPhone widget (1 Dec)
+
+Picked from the design canvas: **W2** (light, tag ribbon) on the Home Screen, **E2** (form with
+sync status) when it's tapped, **L3** (month and budget bar) on the lock screen.
+
+- [x] Website works offline: device copy in IndexedDB, an outbox that syncs in order, a sync badge,
+      quiet refresh when the tab comes back (`data/offlineBackend.ts`, `data/offlineStorage.ts`)
+- [x] Widget logic shared with the website: numbers from `domain/calc.ts`, rows from
+      `data/supabaseRows.ts` (`src/widget/`), with its own outbox for offline entries
+- [x] Scriptable script (`widget/scriptable/main.ts`), built into `dist/widget/cashknot-widget.js`;
+      tested against a stand-in Scriptable
+- [x] Setup page with the one-time loader script (Profile and settings → iPhone)
+- [ ] On the phone: install Scriptable, copy the script, run it once, add the widgets
 
 ## Later (after go-live)
 

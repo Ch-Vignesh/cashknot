@@ -106,3 +106,11 @@ test.describe('accessibility', () => {
     });
   }
 });
+
+test('serves the iPhone widget script next to the site', async ({ page }) => {
+  const res = await page.request.get('./widget/cashknot-widget.js');
+  expect(res.status()).toBe(200);
+  const code = await res.text();
+  expect(code.startsWith('/* CASHKNOT_WIDGET v1 */')).toBe(true);
+  expect(code).toContain('module.exports = CashKnotWidget;');
+});

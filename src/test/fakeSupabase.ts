@@ -192,7 +192,10 @@ export function createFakeSupabase(): FakeSupabase {
     for (const [column, raw] of params) {
       if (['select', 'order', 'offset', 'limit', 'on_conflict', 'columns'].includes(column))
         continue;
-      if (raw.startsWith('eq.')) {
+      if (raw.startsWith('gte.')) {
+        const value = raw.slice(4);
+        filters.push((row) => String(row[column]) >= value);
+      } else if (raw.startsWith('eq.')) {
         const value = raw.slice(3);
         filters.push((row) => String(row[column]) === value);
       } else if (raw.startsWith('in.(') && raw.endsWith(')')) {

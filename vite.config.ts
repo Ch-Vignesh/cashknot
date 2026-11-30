@@ -36,7 +36,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'widget/**/*.test.ts'],
     // Run tests in India Standard Time so date bugs near midnight show up
     // even on CI machines that run in UTC.
     env: { TZ: 'Asia/Kolkata' },

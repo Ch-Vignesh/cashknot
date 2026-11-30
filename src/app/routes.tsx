@@ -17,6 +17,7 @@ import { CalendarPage } from '../features/calendar/CalendarPage';
 import { HomePage } from '../features/home/HomePage';
 import { InsightsPage } from '../features/insights/InsightsPage';
 import { ProfilePage } from '../features/profile/ProfilePage';
+import { WidgetSetupPage } from '../features/profile/WidgetSetupPage';
 import { FirstRunGate, WelcomePage } from '../features/welcome/WelcomePage';
 import { AppShell } from './AppShell';
 import { NotFoundPage, RouteErrorPage } from './ErrorPages';
@@ -35,6 +36,7 @@ export const appRoutes: RouteObject[] = [
   { path: 'accounts/backup', element: <BackupPage /> },
   { path: 'accounts/import-notes', element: <ImportNotesPage /> },
   { path: 'profile', element: <ProfilePage /> },
+  { path: 'profile/widget', element: <WidgetSetupPage /> },
   { path: '*', element: <NotFoundPage /> },
 ];
 

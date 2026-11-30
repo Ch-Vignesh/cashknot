@@ -130,6 +130,20 @@ export function ProfilePage() {
 
         <div className={settings.column}>
           <Preferences />
+          <section className={settings.group} aria-labelledby="profile-widget">
+            <h2 id="profile-widget" className={settings.groupTitle}>
+              iPhone
+            </h2>
+            <ul className={settings.list}>
+              <li>
+                <Link to="/profile/widget" className={settings.settingRow}>
+                  <span className={settings.settingLabel}>Home Screen and lock screen widget</span>
+                  <span className={settings.settingValue}>Set up</span>
+                  <ChevronRightIcon size={18} className={settings.chevron} />
+                </Link>
+              </li>
+            </ul>
+          </section>
           {configured ? <LogOutGroup /> : null}
         </div>
       </div>
