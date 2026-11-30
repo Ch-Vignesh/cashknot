@@ -7,6 +7,7 @@ import type { AccountType } from '../../domain/types';
 import { Button } from '../../ui/Button';
 import { Chip } from '../../ui/controls';
 import { Field } from '../../ui/Field';
+import { LocalDataOffer } from '../move-local/LocalDataOffer';
 import styles from './WelcomePage.module.css';
 
 /** Sends a brand-new user (no accounts, no entries, setup not done) to setup first. */
@@ -90,6 +91,7 @@ export function WelcomePage() {
       </div>
 
       <form className={styles.panel} onSubmit={(e) => void finish(e)} noValidate>
+        <LocalDataOffer place="welcome" />
         <div className={styles.group}>
           <h2 className={styles.label} id="accounts-label">
             Your banks, cards and wallets

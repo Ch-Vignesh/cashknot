@@ -22,6 +22,7 @@ import { Amount, MonthSwitcher } from '../../ui/controls';
 import { AccountsIcon, PlusIcon } from '../../ui/icons';
 import { Avatar } from '../../ui/Avatar';
 import { greeting } from '../../domain/profile';
+import { LocalDataOffer } from '../move-local/LocalDataOffer';
 import { PrivacyToggle } from '../../ui/PrivacyToggle';
 import { dismissInstall, install, useCanInstall } from '../../ui/installPrompt';
 import { DESKTOP, useMediaQuery } from '../../ui/useMediaQuery';
@@ -194,6 +195,8 @@ export function HomePage() {
           </Link>
         </div>
       )}
+
+      <LocalDataOffer place="home" />
 
       {canInstall && entries.filter((e) => e.deletedAt === null).length >= 3 ? (
         <Notice tone="info" title="Install CashKnot">

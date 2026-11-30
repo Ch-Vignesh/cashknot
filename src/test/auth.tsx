@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { createMemoryRouter, Outlet, RouterProvider, type RouteObject } from 'react-router';
 import { vi } from 'vitest';
-import type { Snapshot } from '../data/backend';
+import type { Backend, Snapshot } from '../data/backend';
 import { DataProvider } from '../data/DataProvider';
 import { createMemoryBackend, type MemoryBackend } from '../data/memoryBackend';
 import { AuthContext, type AuthContextValue } from '../features/auth/authContext';
@@ -36,22 +36,24 @@ interface RenderOptions {
   path?: string;
   /** Wrap the routes in a DataProvider backed by memory, starting with this data. */
   data?: Partial<Snapshot>;
+  /** Or by this backend (for example Supabase over the fake). */
+  backend?: Backend;
 }
 
 /** Renders routes in a memory router with the given auth state (and data, if asked). */
 export function renderWithAuth(
   routes: RouteObject[],
-  { auth = fakeAuth(), path = '/', data }: RenderOptions = {},
+  { auth = fakeAuth(), path = '/', data, backend: given }: RenderOptions = {},
 ) {
   let backend: MemoryBackend | undefined;
   let wrapped = routes;
-  if (data) {
-    const memory = createMemoryBackend(data);
-    backend = memory;
+  if (data || given) {
+    const used = given ?? createMemoryBackend(data);
+    if (!given) backend = used as MemoryBackend;
     wrapped = [
       {
         element: (
-          <DataProvider backend={memory}>
+          <DataProvider backend={used}>
             <Outlet />
           </DataProvider>
         ),

@@ -101,5 +101,5 @@ GitHub variables.
 
 - A free project **pauses after a week with no activity**. Opening the dashboard and clicking
   **Restore** brings it back with the data intact. Using the app regularly keeps it awake.
-- The free plan has no automatic backups you can download. Use the app's export (coming in a later
-  milestone) now and then.
+- The free plan has no automatic backups you can download. Use **Backup and data → Full backup
+  (JSON)** in the app now and then.

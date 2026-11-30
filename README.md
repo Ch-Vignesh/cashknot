@@ -4,9 +4,9 @@ A free, open-source expense tracker for paying in rupees across many accounts an
 accounts, credit cards, pay later, wallets and UPI apps. Log an expense in seconds, see what you
 actually spent after cashback and refunds, and never count a card bill or transfer as spending.
 
-> **Status:** every screen works with data kept in this browser; connecting Supabase (login and
-> online data) is the last step. See
-> [PLAN.md](PLAN.md) for the current build plan and checklist.
+> **Status:** live at https://ch-vignesh.github.io/cashknot/ with login, and your data saved in
+> your Supabase account (the same on every device). Without Supabase keys it runs in local mode,
+> keeping data in the browser. See [PLAN.md](PLAN.md) for the build plan and checklist.
 
 ## Privacy
 
@@ -109,7 +109,8 @@ src/
   domain/       auth.ts, money.ts, dates.ts, types.ts (and later calc.ts, repeat.ts)
                 Pure TypeScript: no React, no database. Easy to test and reuse.
   lib/          supabase.ts (the client, session storage)
-  data/         the data store, the Backend interface (IndexedDB now, Supabase next), backup
+  data/         the data store, the Backend interface (Supabase when logged in, IndexedDB in
+                local mode), backup, id matching for imports
   db/           Dexie schema and default tags (used by the IndexedDB backend)
   ui/           shared components: Button, Field, Notice, Page, Panel, icons…
   styles/       tokens.css (every color, size and radius), base.css

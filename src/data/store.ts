@@ -9,7 +9,7 @@ import type {
   Settings,
   Tag,
 } from '../domain/types';
-import type { Backend, Snapshot } from './backend';
+import type { Backend, BackendKind, Snapshot } from './backend';
 
 export type DataStatus = 'loading' | 'ready' | 'error';
 
@@ -74,6 +74,7 @@ export class DataStore {
     persisted: null,
   };
   private listeners = new Set<() => void>();
+  private errorListeners = new Set<(error: Error) => void>();
 
   private readonly backend: Backend;
 
@@ -83,6 +84,23 @@ export class DataStore {
 
   get backendLabel(): string {
     return this.backend.label;
+  }
+
+  get backendKind(): BackendKind {
+    return this.backend.kind;
+  }
+
+  /** Called when a save fails (after the change on screen is undone). */
+  onWriteError = (listener: (error: Error) => void) => {
+    this.errorListeners.add(listener);
+    return () => {
+      this.errorListeners.delete(listener);
+    };
+  };
+
+  /** Data from elsewhere, fitted to this backend (new ids, matched tags) first. */
+  private prepare(incoming: Snapshot): Snapshot {
+    return this.backend.prepareImport?.(incoming, this.data) ?? incoming;
   }
 
   subscribe = (listener: () => void) => {
@@ -109,7 +127,9 @@ export class DataStore {
       await persist();
     } catch (error) {
       this.setState({ data: previous });
-      throw error;
+      const failure = error instanceof Error ? error : new Error(String(error));
+      this.errorListeners.forEach((listener) => listener(failure));
+      throw failure;
     }
   }
 
@@ -296,7 +316,8 @@ export class DataStore {
   }
 
   /** Import: "replace" swaps everything; "merge" adds or updates by id. */
-  async importSnapshot(incoming: Snapshot, mode: 'replace' | 'merge'): Promise<void> {
+  async importSnapshot(raw: Snapshot, mode: 'replace' | 'merge'): Promise<void> {
+    const incoming = this.prepare(raw);
     if (mode === 'replace') {
       await this.commit(incoming, () => this.backend.replaceAll(incoming));
       return;
@@ -313,12 +334,34 @@ export class DataStore {
 
   /** Back to a fresh start: default tags and settings, nothing else. */
   async deleteAll(): Promise<void> {
-    const fresh: Snapshot = {
+    const fresh = this.prepare({
       ...EMPTY_SNAPSHOT,
       tags: [...DEFAULT_TAGS],
       settings: { ...DEFAULT_SETTINGS, onboarded: true },
-    };
+    });
     await this.commit(fresh, () => this.backend.replaceAll(fresh));
+  }
+
+  /**
+   * Moves data kept in this browser (from before login) into the account:
+   * merged in, with the browser's default tags and same-named accounts
+   * matched to the account's own. An account that hasn't been set up yet
+   * also takes the browser's settings (budget, payment apps…).
+   */
+  async moveIn(local: Snapshot): Promise<void> {
+    const incoming = this.prepare(local);
+    const current = this.data;
+    const settings: Settings = current.settings.onboarded
+      ? current.settings
+      : { ...incoming.settings, id: current.settings.id, onboarded: true };
+    const merged: Snapshot = {
+      accounts: upsertMany(current.accounts, incoming.accounts),
+      tags: upsertMany(current.tags, incoming.tags),
+      entries: upsertMany(current.entries, incoming.entries),
+      repeatRules: upsertMany(current.repeatRules, incoming.repeatRules),
+      settings,
+    };
+    await this.commit(merged, () => this.backend.replaceAll(merged));
   }
 
   private async checkPersisted() {

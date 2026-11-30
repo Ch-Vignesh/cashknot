@@ -28,6 +28,7 @@ export function createMemoryBackend(initial: Partial<Snapshot> = {}): MemoryBack
 
   return {
     label: 'This tab only',
+    kind: 'memory',
     get snapshot() {
       return snapshot;
     },

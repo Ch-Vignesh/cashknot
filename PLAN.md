@@ -36,32 +36,28 @@ mode"); connect Supabase last. Until then the app opens without a login.
 | Hide amounts                  | ✅ Done | One tap on Home, Calendar, Insights or the sidebar; or H     |
 | Wide windows                  | ✅ Done | Content fills up to 1680 px; Accounts in two columns         |
 | Polish (M9)                   | ✅ Done | Install suggestion, delete unused accounts/tags, axe passes  |
-| **Supabase data backend**     | Next    | See below                                                    |
-| **Go live**                   | ✅ Done | Login live on GitHub Pages; data per browser until backend   |
+| **Supabase data backend**     | ✅ Done | Data in your account, same on every device; see below        |
+| **Go live**                   | ✅ Done | Live on GitHub Pages with login and Supabase data            |
 
-Tests: 390 unit and component tests (including randomised checks that every breakdown adds up,
+Tests: 405 unit and component tests (including randomised checks that every breakdown adds up,
 and 10,000 entries well under 100 ms) and 35 browser tests (axe accessibility and contrast
 checks in light and dark at phone and desktop widths, offline reload, export then import).
 
-## Next: connect Supabase (about 2 hours once your project is ready)
+## Supabase data backend (done 1 Dec)
 
-You (about 20 minutes, see [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)):
-
-- [ ] Create the project and run `supabase/migrations/0001_init.sql`
-- [ ] Login settings: Confirm email off, minimum 8 characters, lowercase + uppercase + digits
-- [ ] Redirect URLs: `http://localhost:5173/**` and your GitHub Pages address
-- [ ] Put the URL and publishable key in `.env.local` (and later in GitHub variables)
-
-Me:
-
-- [ ] `src/data/supabaseBackend.ts`: the same `Backend` interface over the five tables, mapping
-      `amount_paise` ↔ `amountPaise` and so on; loaded per logged-in user
-- [ ] Switch `UserData` to it when Supabase is configured; keep IndexedDB as the local mode
-- [ ] "Move this browser's data into my account" on first login: import the local backup, giving
-      local-only ids (`food`, `unknown`…) fresh UUIDs and matching default tags by name
-- [ ] Clear cached data on log out; friendly messages when offline or a save fails
-- [ ] Browser test with a mocked Supabase REST API; manual test with two accounts (each sees only
-      their own data)
+- [x] Project created, `0001_init.sql` run, login settings, redirect URLs, keys in `.env.local`
+      and GitHub variables
+- [x] `src/data/supabaseBackend.ts`: the `Backend` interface over the five tables (rows mapped in
+      `supabaseRows.ts`), paged reads, chunked writes; used whenever someone is logged in
+- [x] Imports, sample data and Delete all fit the data to the account first (`remapIds.ts`): fresh
+      UUIDs for ids like `food`, and the account's own tags and accounts reused by name
+- [x] "Replace" writes everything new first and removes old rows last, so a failure part-way never
+      leaves less than before
+- [x] "Move this browser's data into my account" on Home, first-run setup and Backup and data
+- [x] Failed saves are undone on screen with a plain message ("You're offline…"); loading offline
+      shows Try again
+- [x] Tests against an in-memory stand-in for Supabase (`src/test/fakeSupabase.ts`) that enforces
+      the database's rules; browser tests use it too
 
 ## Go live (30 Nov)
 
@@ -75,9 +71,7 @@ Live at **https://ch-vignesh.github.io/cashknot/** (repo `Ch-Vignesh/cashknot`).
 - [x] Supabase Site URL and redirect URLs: `https://ch-vignesh.github.io/cashknot/` (and `/**`)
 - [ ] Manual test pass below on your phone and laptop
 
-Login is live. Until the Supabase data backend is done, entries are still saved in each browser
-(not synced between devices); the "move this browser's data into my account" step will pick them
-up.
+Login and Supabase data are live.
 
 ## Manual test pass
 
@@ -91,6 +85,13 @@ up.
 - [ ] Credit card bill transfer shows "Not spending" and doesn't change Spent
 - [ ] Netflix set to repeat monthly adds itself next month ("Added 1 repeating entry")
 - [ ] Second account in a private window sees none of the first account's data
+
+## Next
+
+- **Import past notes:** paste a month of plain-text notes ("195 - eggs - D", "2.1 - CB - C",
+  "60000 - savings - CUB bank - No C/D"…) and get entries with tags, after a preview to fix
+  anything.
+- **Export to Excel (.xlsx)** next to the JSON and CSV downloads.
 
 ## Later (after go-live)
 

@@ -10,14 +10,25 @@ export interface Snapshot {
   settings: Settings;
 }
 
+export type BackendKind = 'browser' | 'memory' | 'account';
+
 /**
- * Where the data lives. The app only ever talks to this interface, so moving
- * from this browser's IndexedDB to Supabase means writing one new backend.
- * Writes are upserts by id; deleting an entry is an upsert with deletedAt set.
+ * Where the data lives. The app only ever talks to this interface: this
+ * browser's IndexedDB (local mode), memory (tests), or the user's Supabase
+ * account. Writes are upserts by id; deleting an entry is an upsert with
+ * deletedAt set.
  */
 export interface Backend {
   /** Short name shown in settings, e.g. "This browser". */
   readonly label: string;
+  readonly kind: BackendKind;
+  /**
+   * Fits data from elsewhere (a backup, sample data, this browser's data)
+   * to this backend before it's merged in or replaces what's there. The
+   * Supabase backend gives non-UUID ids fresh UUIDs and reuses the account's
+   * own tags and accounts with the same names.
+   */
+  prepareImport?(incoming: Snapshot, current: Snapshot): Snapshot;
   load(): Promise<Snapshot>;
   putEntries(entries: readonly Entry[]): Promise<void>;
   putAccount(account: Account): Promise<void>;

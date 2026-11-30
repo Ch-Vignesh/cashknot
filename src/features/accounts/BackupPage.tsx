@@ -4,6 +4,7 @@ import { parseBackup, toBackupJson, toCsv, type ParsedBackup } from '../../data/
 import { sampleSnapshot } from '../../data/sampleSnapshot';
 import { Button } from '../../ui/Button';
 import { Notice } from '../../ui/Notice';
+import { LocalDataOffer } from '../move-local/LocalDataOffer';
 import { SettingsHeader } from './parts';
 import styles from './settings.module.css';
 
@@ -25,6 +26,8 @@ export function BackupPage() {
   const [message, setMessage] = useState<string | null>(null);
   const { settings } = state.data;
   const live = state.data.entries.filter((e) => e.deletedAt === null).length;
+  const inBrowser = store.backendKind !== 'account';
+  const entriesText = `${live} ${live === 1 ? 'entry' : 'entries'}`;
 
   async function exportJson() {
     download(`cashknot-backup-${today}.json`, toBackupJson(state.data), 'application/json');
@@ -72,24 +75,25 @@ export function BackupPage() {
       </SettingsHeader>
 
       {message ? <Notice tone="success" title={message} /> : null}
+      <LocalDataOffer place="backup" />
 
       <section className={styles.card} aria-labelledby="where-heading">
         <h2 id="where-heading" className={styles.softTitle}>
           Where your data is
         </h2>
         <p>
-          {store.backendLabel === 'This browser'
-            ? `In this browser only (${live} ${live === 1 ? 'entry' : 'entries'}). Login and online sync arrive soon; until then, back up now and then, and import the backup into your account once it's ready.`
-            : `${store.backendLabel}: ${live} entries.`}
+          {inBrowser
+            ? `In this browser only (${entriesText}). Back up now and then; once login is switched on, you can move it into your account.`
+            : `In your account (${entriesText}), the same on every device you log in on.`}
         </p>
-        {store.backendLabel === 'This browser' ? (
+        {inBrowser ? (
           <p className={styles.mutedSmall}>
             {state.persisted === true
               ? 'Your browser has agreed to keep this data, even when space runs low.'
               : 'Your browser may clear this data if it runs low on space or the site isn’t used for a while. Installing CashKnot to your home screen helps.'}
           </p>
         ) : null}
-        {state.persisted === true || store.backendLabel !== 'This browser' ? null : (
+        {state.persisted === true || !inBrowser ? null : (
           <Button variant="secondary" onClick={() => void store.requestPersistence()}>
             Ask the browser to keep my data
           </Button>

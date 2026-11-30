@@ -10,13 +10,14 @@ import { startLoggedIn } from './session.ts';
  */
 
 async function setUp(page: Page, accounts = ['SBI', 'Federal Bank', 'Credit card']) {
-  await startLoggedIn(page);
+  const fake = await startLoggedIn(page);
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Let’s set up your accounts' })).toBeVisible();
   for (const name of accounts) await page.getByRole('button', { name, exact: true }).click();
   await page.getByLabel('Monthly budget (optional, ₹)').fill('30000');
   await page.getByRole('button', { name: 'Start using CashKnot' }).click();
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+  return fake;
 }
 
 /** Sample month, with today pinned to the design's 11 Nov 2026. */
@@ -258,35 +259,51 @@ test('export a backup, delete everything, then import it back', async ({ page })
 
   await page.getByRole('button', { name: 'Delete all data' }).click();
   await expect(page.getByText('All data deleted.')).toBeVisible();
-  await expect(page.getByText(/In this browser only \(0 entries\)/)).toBeVisible();
+  await expect(page.getByText(/In your account \(0 entries\)/)).toBeVisible();
 
   await page.getByLabel('Choose a CashKnot JSON backup').setInputFiles(file);
   await expect(page.getByText(`${entryCount} entries, 8 accounts`)).toBeVisible();
   await page.getByRole('button', { name: 'Replace mine' }).click();
   await expect(page.getByText('Backup restored.')).toBeVisible();
   await expect(
-    page.getByText(new RegExp(`In this browser only \\(${entryCount} entries\\)`)),
+    page.getByText(new RegExp(`In your account \\(${entryCount} entries\\)`)),
   ).toBeVisible();
 });
 
-test('reloads and works with the network off', async ({ page, context }) => {
-  await setUp(page);
+test('network off: saving says so, and the app reloads to a clear message', async ({
+  page,
+  context,
+}) => {
+  const fake = await setUp(page);
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
   await page.reload();
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
-
-  await context.setOffline(true);
-  await page.reload();
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+
+  // Saving needs the internet: nothing is half-saved, and the message says why.
+  await context.setOffline(true);
+  fake.offline = true;
   await page.getByRole('link', { name: 'Add entry' }).click();
   const dialog = page.getByRole('dialog', { name: 'New entry' });
-  await expect(dialog).toBeVisible();
   await dialog.getByLabel('Amount').fill('60');
   await dialog.getByRole('button', { name: 'Save expense' }).click();
-  await expect(page.getByRole('region', { name: 'This month' })).toContainText('₹60');
+  await expect(
+    dialog.getByText("Couldn't save. Check your connection and try again."),
+  ).toBeVisible();
+  await expect(page.getByText(/^Not saved\. You're offline/)).toBeVisible();
+  expect(fake.rows('entries')).toEqual([]);
+
+  // The installed app still opens offline, and offers to try again.
+  await page.reload();
+  await expect(page.getByText("Couldn't load your data")).toBeVisible();
+  await expect(page.getByText(/You're offline/)).toBeVisible();
+
   await context.setOffline(false);
+  fake.offline = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
 });
 
 test('desktop shortcuts: N jumps to Quick add, arrows change month', async ({ page }) => {

@@ -216,7 +216,7 @@ function AccountInfo() {
           </div>
         ) : null}
         <div className={styles.infoRow}>
-          <dt>{configured ? 'Your data' : 'Stored in this browser'}</dt>
+          <dt>{configured ? 'Stored in your account' : 'Stored in this browser'}</dt>
           <dd>{stored}</dd>
         </div>
       </dl>

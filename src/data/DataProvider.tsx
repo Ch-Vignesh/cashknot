@@ -26,6 +26,12 @@ export function DataProvider({ backend, children }: { backend: Backend; children
     void store.load();
   }, [store]);
 
+  // Any save that fails is undone on screen; say why.
+  useEffect(
+    () => store.onWriteError((error) => toast.show({ message: `Not saved. ${error.message}` })),
+    [store, toast],
+  );
+
   const ready = state.status === 'ready';
   // Rules change on import, sample data, resume and edits: re-run then too.
   const rules = state.data.repeatRules;

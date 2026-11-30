@@ -9,6 +9,7 @@ import type { Backend, Snapshot } from './backend';
 export function createLocalBackend(db: ExpenditureDb = createDb()): Backend {
   return {
     label: 'This browser',
+    kind: 'browser',
 
     async load(): Promise<Snapshot> {
       const [accounts, tags, entries, repeatRules, settings] = await Promise.all([
