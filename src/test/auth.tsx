@@ -11,7 +11,13 @@ import { ToastProvider } from '../ui/ToastProvider';
 export function fakeAuth(overrides: Partial<AuthContextValue> = {}): AuthContextValue {
   return {
     status: 'signed-in',
-    user: { id: 'user-1', email: 'vignesh@example.com' },
+    user: {
+      id: 'user-1',
+      email: 'vignesh@example.com',
+      name: null,
+      createdAt: '2026-11-28T09:30:00Z',
+      lastSignInAt: '2026-11-30T14:05:00Z',
+    },
     configured: true,
     recovering: false,
     signIn: vi.fn().mockResolvedValue({ ok: true }),
@@ -20,6 +26,7 @@ export function fakeAuth(overrides: Partial<AuthContextValue> = {}): AuthContext
     sendPasswordReset: vi.fn().mockResolvedValue({ ok: true }),
     completePasswordReset: vi.fn().mockResolvedValue({ ok: true }),
     changePassword: vi.fn().mockResolvedValue({ ok: true }),
+    updateName: vi.fn().mockResolvedValue({ ok: true }),
     ...overrides,
   };
 }

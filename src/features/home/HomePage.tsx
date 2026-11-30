@@ -19,7 +19,9 @@ import { parseLocalDate } from '../../domain/dates';
 import { upcomingOccurrences } from '../../domain/repeat';
 import { Button } from '../../ui/Button';
 import { Amount, MonthSwitcher } from '../../ui/controls';
-import { PlusIcon, SettingsIcon } from '../../ui/icons';
+import { AccountsIcon, PlusIcon } from '../../ui/icons';
+import { Avatar } from '../../ui/Avatar';
+import { greeting } from '../../domain/profile';
 import { PrivacyToggle } from '../../ui/PrivacyToggle';
 import { dismissInstall, install, useCanInstall } from '../../ui/installPrompt';
 import { DESKTOP, useMediaQuery } from '../../ui/useMediaQuery';
@@ -38,7 +40,7 @@ export function HomePage() {
   const { accountsById } = useLookups();
   const { entries, accounts, repeatRules, settings } = state.data;
   const desktop = useMediaQuery(DESKTOP);
-  const { configured } = useAuth();
+  const { configured, user } = useAuth();
   const canInstall = useCanInstall();
   // Spec: while data lives only in this browser, nudge for a backup now and then.
   const remindBackup = useMemo(
@@ -104,8 +106,8 @@ export function HomePage() {
           {switcher('light')}
           <div className={styles.cardActions}>
             <PrivacyToggle tone="card" />
-            <Link to="/accounts" className={styles.settingsLink} aria-label="Accounts and settings">
-              <SettingsIcon size={22} />
+            <Link to="/accounts" className={styles.settingsLink} aria-label="Accounts">
+              <AccountsIcon size={22} />
             </Link>
           </div>
         </div>
@@ -179,9 +181,19 @@ export function HomePage() {
       {desktop ? (
         <header className={styles.desktopHeader}>
           {switcher('dark')}
-          <p className={styles.muted}>Today is {format(parseLocalDate(today), 'EEEE, d MMM')}</p>
+          <p className={styles.muted}>
+            {user?.name ? `${greeting(user.name)}. ` : ''}Today is{' '}
+            {format(parseLocalDate(today), 'EEEE, d MMM')}
+          </p>
         </header>
-      ) : null}
+      ) : (
+        <div className={styles.greetingRow}>
+          <p className={styles.greeting}>{greeting(user?.name)}</p>
+          <Link to="/profile" className={styles.profileLink} aria-label="Profile and settings">
+            <Avatar name={user?.name} email={user?.email} size="sm" />
+          </Link>
+        </div>
+      )}
 
       {canInstall && entries.filter((e) => e.deletedAt === null).length >= 3 ? (
         <Notice tone="info" title="Install CashKnot">

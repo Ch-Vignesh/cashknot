@@ -62,7 +62,9 @@ The workflow copies `index.html` to `404.html`, so reloading a deep link such as
   screens. Esc, the close button or the phone's back gesture closes it.
 - **Hide amounts** for using CashKnot in public: one tap (or H on a keyboard) turns every amount
   into ₹••••, and it stays hidden on that device until you show them again.
-- Light and dark mode: follows the device, or pick one in Accounts and settings → Appearance.
+- **Profile and settings** (the avatar on Home, or the bottom of the sidebar): your name for the
+  Home greeting, change password, account info, preferences and log out.
+- Light by default on every device. Dark is a switch in Profile and settings → Appearance.
 - Desktop shortcuts: N new entry (Quick add on Home), H hide amounts, ← → change month, Enter
   saves, Esc closes. Single-letter shortcuts can be switched off.
 

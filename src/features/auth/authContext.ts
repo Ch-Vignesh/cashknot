@@ -6,6 +6,11 @@ export type AuthStatus = 'loading' | 'signed-in' | 'signed-out';
 export interface AuthUser {
   id: string;
   email: string;
+  /** Display name from Profile and settings; null until one is set. */
+  name: string | null;
+  /** ISO timestamps from Supabase, for "Member since" and "Last login". */
+  createdAt: string | null;
+  lastSignInAt: string | null;
 }
 
 export type AuthResult =
@@ -32,6 +37,8 @@ export interface AuthContextValue {
   completePasswordReset(newPassword: string): Promise<AuthResult>;
   /** Checks the current password, then sets the new one. */
   changePassword(currentPassword: string, newPassword: string): Promise<AuthResult>;
+  /** Saves the display name with the login. An empty name removes it. */
+  updateName(name: string): Promise<AuthResult>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

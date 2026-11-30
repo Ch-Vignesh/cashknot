@@ -46,6 +46,37 @@
   color: var(--on-primary);
 }
 
+/* Phones: greeting and the way to Profile and settings, above the main card. */
+.greetingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.greeting {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: var(--weight-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profileLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border-radius: 50%;
+  text-decoration: none;
+}
+
+.profileLink:hover {
+  background: var(--hover);
+}
+
 .cardTop {
   display: flex;
   align-items: center;

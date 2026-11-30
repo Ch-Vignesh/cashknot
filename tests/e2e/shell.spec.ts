@@ -53,7 +53,9 @@ test.describe('responsive shell', () => {
         .getByRole('link', { name: 'Accounts' });
       if (layout === 'bottom bar') {
         await expect(accounts).toBeHidden();
-        await expect(page.getByRole('link', { name: 'Accounts and settings' })).toBeVisible();
+        const card = page.getByRole('region', { name: 'This month' });
+        await expect(card.getByRole('link', { name: 'Accounts' })).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Profile and settings' })).toBeVisible();
       } else {
         await expect(accounts).toBeVisible();
       }

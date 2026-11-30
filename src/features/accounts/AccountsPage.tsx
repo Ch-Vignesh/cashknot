@@ -3,23 +3,15 @@ import { Link } from 'react-router';
 import { useData, useSnapshot } from '../../data/dataContext';
 import { accountMonthFigures, entriesInMonth, monthOf, type AccountMonth } from '../../domain/calc';
 import { isRuleActive } from '../../domain/repeat';
-import type { Account, AccountType, WeekStartsOn } from '../../domain/types';
+import type { Account, AccountType } from '../../domain/types';
 import { Button } from '../../ui/Button';
 import { Amount, Chip } from '../../ui/controls';
 import { Field } from '../../ui/Field';
 import { ChevronRightIcon, CloseIcon, PlusIcon } from '../../ui/icons';
-import { AccountSection } from '../auth/AccountSection';
 import { ACCOUNT_TYPE_LABELS } from '../entries/entryText';
 import { ColorPicker, SettingsHeader } from './parts';
 import styles from './settings.module.css';
 import { useMoney, type Money } from '../../ui/money';
-import {
-  setHideAmounts,
-  setTheme,
-  useHideAmounts,
-  useTheme,
-  type ThemeChoice,
-} from '../../ui/preferences';
 
 const GROUPS: ReadonlyArray<{ title: string; types: AccountType[] }> = [
   { title: 'Bank accounts', types: ['bank'] },
@@ -55,8 +47,6 @@ function accountSub(account: Account, f: AccountMonth, money: Money): string {
 
 export function AccountsPage() {
   const money = useMoney();
-  const theme = useTheme();
-  const hideAmounts = useHideAmounts();
   const { store, today } = useData();
   const { accounts, entries, tags, repeatRules, settings } = useSnapshot();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -226,66 +216,14 @@ export function AccountsPage() {
                 </Link>
               </li>
               <li>
-                <label className={styles.settingRow}>
-                  <span className={styles.settingLabel}>Appearance</span>
-                  <select
-                    className={styles.inlineSelect}
-                    value={theme}
-                    onChange={(e) => setTheme(e.target.value as ThemeChoice)}
-                  >
-                    <option value="system">Match this device</option>
-                    <option value="light">Light</option>
-                    <option value="dark">Dark</option>
-                  </select>
-                </label>
-              </li>
-              <li>
-                <label className={styles.settingRow}>
-                  <span className={styles.settingLabel}>Hide amounts on this device</span>
-                  <input
-                    type="checkbox"
-                    className={styles.toggle}
-                    checked={hideAmounts}
-                    onChange={(e) => setHideAmounts(e.target.checked)}
-                  />
-                </label>
-              </li>
-              <li>
-                <label className={styles.settingRow}>
-                  <span className={styles.settingLabel}>Weeks start on</span>
-                  <select
-                    className={styles.inlineSelect}
-                    value={settings.weekStartsOn}
-                    onChange={(e) =>
-                      void store.updateSettings({
-                        weekStartsOn: Number(e.target.value) as WeekStartsOn,
-                      })
-                    }
-                  >
-                    <option value={0}>Sunday</option>
-                    <option value={1}>Monday</option>
-                  </select>
-                </label>
-              </li>
-              <li>
-                <label className={styles.settingRow}>
-                  <span className={styles.settingLabel}>
-                    Keyboard shortcuts: N for a new entry, H to hide amounts
-                  </span>
-                  <input
-                    type="checkbox"
-                    className={styles.toggle}
-                    checked={settings.shortcutsEnabled}
-                    onChange={(e) =>
-                      void store.updateSettings({ shortcutsEnabled: e.target.checked })
-                    }
-                  />
-                </label>
+                <Link to="/profile" className={styles.settingRow}>
+                  <span className={styles.settingLabel}>Profile and settings</span>
+                  <span className={styles.settingValue}>Theme and more</span>
+                  <ChevronRightIcon size={18} className={styles.chevron} />
+                </Link>
               </li>
             </ul>
           </section>
-
-          <AccountSection />
         </div>
       </div>
     </div>

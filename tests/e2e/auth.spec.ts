@@ -83,18 +83,21 @@ test.describe('logged in', () => {
     await page.reload();
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Log out' }).click();
+    // The sidebar's profile link leads to Profile and settings, where Log out is.
+    await page.getByRole('link', { name: new RegExp(TEST_EMAIL) }).click();
+    await page.getByRole('button', { name: 'Log out', exact: true }).click();
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByText("You've logged out.")).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('cashknot-auth'))).toBeNull();
   });
 
-  test('phones log out from Accounts and settings', async ({ page }) => {
+  test('phones log out from Profile and settings', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await startLoggedIn(page);
     await gotoApp(page);
-    await page.getByRole('link', { name: 'Accounts and settings' }).click();
-    await expect(page.getByRole('heading', { name: 'Your account' })).toBeVisible();
+    await page.getByRole('link', { name: 'Profile and settings' }).click();
+    await expect(page.getByRole('heading', { name: 'Profile and settings' })).toBeVisible();
+    await expect(page.getByRole('main').getByText(TEST_EMAIL)).toBeVisible();
     await expectNoAxeViolations(page);
     await page.getByRole('button', { name: 'Log out', exact: true }).click();
     await expect(page).toHaveURL(/\/login$/);

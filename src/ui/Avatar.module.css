@@ -1,0 +1,32 @@
+.avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+}
+
+.sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  font-size: 0.9375rem;
+}
+
+.md {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  font-size: 1.125rem;
+}
+
+.lg {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  font-size: 1.625rem;
+}

@@ -1,6 +1,7 @@
 import type { User } from '@supabase/supabase-js';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { normalizeEmail } from '../../domain/auth';
+import { cleanName } from '../../domain/profile';
 import {
   appUrl,
   initialAuthParams,
@@ -36,7 +37,16 @@ function writeRecovering(value: boolean): void {
 }
 
 function toAuthUser(user: User | undefined | null): AuthUser | null {
-  return user ? { id: user.id, email: user.email ?? '' } : null;
+  if (!user) return null;
+  const rawName: unknown = user.user_metadata?.name;
+  const name = typeof rawName === 'string' ? cleanName(rawName) : '';
+  return {
+    id: user.id,
+    email: user.email ?? '',
+    name: name || null,
+    createdAt: user.created_at ?? null,
+    lastSignInAt: user.last_sign_in_at ?? null,
+  };
 }
 
 interface SessionState {
@@ -76,7 +86,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (
           current.status === status &&
           current.user?.id === user?.id &&
-          current.user?.email === user?.email
+          current.user?.email === user?.email &&
+          current.user?.name === user?.name &&
+          current.user?.lastSignInAt === user?.lastSignInAt
         ) {
           return current;
         }
@@ -162,6 +174,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           );
         }
         const { error } = await client.auth.updateUser({ password: newPassword });
+        return error ? fail(friendlyAuthError(error)) : OK;
+      },
+
+      async updateName(name) {
+        if (!client) return notConfigured();
+        // Supabase merges metadata keys; null clears the name. The USER_UPDATED
+        // event that follows refreshes `user` everywhere.
+        const { error } = await client.auth.updateUser({ data: { name: cleanName(name) || null } });
         return error ? fail(friendlyAuthError(error)) : OK;
       },
     };

@@ -179,12 +179,13 @@ test('phone: hide amounts from the Home card', async ({ page }) => {
 
 for (const width of [390, 1280]) {
   test(`dark mode passes accessibility and contrast checks at ${width}px`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'dark' });
+    // Dark is only ever a choice made in Profile and settings.
+    await page.addInitScript(() => localStorage.setItem('cashknot.theme', 'dark'));
     await page.setViewportSize({ width, height: 900 });
     await setUpSample(page);
     await expect
       .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
-      .toBe('rgb(14, 13, 28)');
+      .toBe('rgb(18, 18, 20)');
     await expectNoAxeViolations(page);
 
     const nav = page.getByRole('navigation', { name: 'Main' });
@@ -196,18 +197,26 @@ for (const width of [390, 1280]) {
     await page.goto('./accounts');
     await expect(page.getByRole('heading', { name: 'Accounts', exact: true })).toBeVisible();
     await expectNoAxeViolations(page);
+    await page.goto('./profile');
+    await expect(page.getByRole('heading', { name: 'Profile and settings' })).toBeVisible();
+    await expectNoAxeViolations(page);
   });
 }
 
-test('the Light and Dark setting overrides the device', async ({ page }) => {
+test('stays light on a dark device; Dark is a choice in Profile and settings', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await setUpSample(page);
-  await page.goto('./accounts');
-  await page.getByLabel('Appearance').selectOption('light');
   const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await expect.poll(bg).toBe('rgb(243, 244, 250)');
+
+  await page.goto('./profile');
+  await page.getByLabel('Appearance').selectOption('dark');
+  await expect.poll(bg).toBe('rgb(18, 18, 20)');
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Accounts', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Profile and settings' })).toBeVisible();
+  await expect.poll(bg).toBe('rgb(18, 18, 20)');
+
+  await page.getByLabel('Appearance').selectOption('light');
   await expect.poll(bg).toBe('rgb(243, 244, 250)');
   await expectNoAxeViolations(page);
 });

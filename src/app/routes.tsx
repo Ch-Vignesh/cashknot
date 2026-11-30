@@ -15,6 +15,7 @@ import { SignupPage } from '../features/auth/SignupPage';
 import { CalendarPage } from '../features/calendar/CalendarPage';
 import { HomePage } from '../features/home/HomePage';
 import { InsightsPage } from '../features/insights/InsightsPage';
+import { ProfilePage } from '../features/profile/ProfilePage';
 import { FirstRunGate, WelcomePage } from '../features/welcome/WelcomePage';
 import { AppShell } from './AppShell';
 import { NotFoundPage, RouteErrorPage } from './ErrorPages';
@@ -31,6 +32,7 @@ export const appRoutes: RouteObject[] = [
   { path: 'accounts/budget', element: <BudgetPage /> },
   { path: 'accounts/subscriptions', element: <SubscriptionsPage /> },
   { path: 'accounts/backup', element: <BackupPage /> },
+  { path: 'profile', element: <ProfilePage /> },
   { path: '*', element: <NotFoundPage /> },
 ];
 

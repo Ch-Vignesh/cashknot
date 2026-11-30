@@ -18,27 +18,28 @@ mode"); connect Supabase last. Until then the app opens without a login.
 
 ## Where things stand
 
-| Block                        | Status  | Notes                                                        |
-| ---------------------------- | ------- | ------------------------------------------------------------ |
-| Login screens and rules      | ✅ Done | Switched off until Supabase keys are set                     |
-| Data layer                   | ✅ Done | One `Backend` interface; IndexedDB now, Supabase next        |
-| Entries (M2)                 | ✅ Done | Add, edit, delete with Undo, Quick add, inline account/tag   |
-| Calculations and Home (M3)   | ✅ Done | Sample month shows exactly the spec's numbers                |
-| Repeating entries (M4)       | ✅ Done | Engine with every edge case tested; Coming up; Subscriptions |
-| Calendar (M5)                | ✅ Done | Phone and desktop layouts, day panel, add to a day           |
-| Insights (M6)                | ✅ Done | Every section, card grid on desktop                          |
-| Accounts and settings (M7)   | ✅ Done | Accounts, payment apps, tags, budget, first-run setup        |
-| Data safety (M8, local part) | ✅ Done | JSON/CSV export, checked import, persistence, reminder       |
-| Desktop shortcuts (M9)       | ✅ Done | N, H, Enter, Esc, ← →; single letters can be switched off    |
-| Add and edit in a pop-up     | ✅ Done | Same page; full screen on phones, panel on wider screens     |
-| Light and dark mode          | ✅ Done | Follows the device, or pick Light or Dark in settings        |
-| Hide amounts                 | ✅ Done | One tap on Home, Calendar, Insights or the sidebar; or H     |
-| Wide windows                 | ✅ Done | Content fills up to 1680 px; Accounts in two columns         |
-| Polish (M9)                  | ✅ Done | Install suggestion, delete unused accounts/tags, axe passes  |
-| **Supabase data backend**    | Next    | See below                                                    |
-| **Go live**                  | Next    | Push, Pages, variables                                       |
+| Block                         | Status  | Notes                                                        |
+| ----------------------------- | ------- | ------------------------------------------------------------ |
+| Login screens and rules       | ✅ Done | Switched off until Supabase keys are set                     |
+| Data layer                    | ✅ Done | One `Backend` interface; IndexedDB now, Supabase next        |
+| Entries (M2)                  | ✅ Done | Add, edit, delete with Undo, Quick add, inline account/tag   |
+| Calculations and Home (M3)    | ✅ Done | Sample month shows exactly the spec's numbers                |
+| Repeating entries (M4)        | ✅ Done | Engine with every edge case tested; Coming up; Subscriptions |
+| Calendar (M5)                 | ✅ Done | Phone and desktop layouts, day panel, add to a day           |
+| Insights (M6)                 | ✅ Done | Every section, card grid on desktop                          |
+| Accounts and settings (M7)    | ✅ Done | Accounts, payment apps, tags, budget, first-run setup        |
+| Data safety (M8, local part)  | ✅ Done | JSON/CSV export, checked import, persistence, reminder       |
+| Desktop shortcuts (M9)        | ✅ Done | N, H, Enter, Esc, ← →; single letters can be switched off    |
+| Add and edit in a pop-up      | ✅ Done | Same page; full screen on phones, panel on wider screens     |
+| Light and dark mode           | ✅ Done | Light by default; Dark is a switch in Profile and settings   |
+| Profile and settings (30 Nov) | ✅ Done | Name and greeting, account info, preferences, log out        |
+| Hide amounts                  | ✅ Done | One tap on Home, Calendar, Insights or the sidebar; or H     |
+| Wide windows                  | ✅ Done | Content fills up to 1680 px; Accounts in two columns         |
+| Polish (M9)                   | ✅ Done | Install suggestion, delete unused accounts/tags, axe passes  |
+| **Supabase data backend**     | Next    | See below                                                    |
+| **Go live**                   | Partly  | On GitHub Pages in local mode; variables after the backend   |
 
-Tests: 376 unit and component tests (including randomised checks that every breakdown adds up,
+Tests: 390 unit and component tests (including randomised checks that every breakdown adds up,
 and 10,000 entries well under 100 ms) and 35 browser tests (axe accessibility and contrast
 checks in light and dark at phone and desktop widths, offline reload, export then import).
 

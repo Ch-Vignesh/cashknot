@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppShell } from '../app/AppShell';
@@ -179,8 +179,10 @@ describe('Calendar', () => {
     await user.type(within(dialog).getByLabelText('Amount'), '100');
     await user.click(within(dialog).getByRole('button', { name: 'Save expense' }));
 
-    // The <dialog> element stays in the page, closed and empty.
-    expect(screen.queryByRole('heading', { name: 'New entry' })).not.toBeInTheDocument();
+    // The <dialog> element stays in the page, closed and empty. Saving is async.
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { name: 'New entry' })).not.toBeInTheDocument(),
+    );
     expect(router.state.location.pathname).toBe('/calendar');
     // Still on 8 Nov, with the new total.
     expect(
@@ -247,12 +249,13 @@ describe('Accounts', () => {
     expect(screen.getByText('₹349 came in')).toBeInTheDocument();
   });
 
-  it('switches the theme and remembers it on this device', async () => {
-    const { user } = renderApp('/accounts');
-    await user.selectOptions(await screen.findByLabelText('Appearance'), 'dark');
-    expect(document.documentElement.dataset.theme).toBe('dark');
-    expect(window.localStorage.getItem('cashknot.theme')).toBe('dark');
-    await user.selectOptions(screen.getByLabelText('Appearance'), 'system');
-    expect(document.documentElement.dataset.theme).toBeUndefined();
+  it('links to Profile and settings, where the theme and preferences moved', async () => {
+    renderApp('/accounts');
+    const main = await screen.findByRole('main');
+    expect(await within(main).findByRole('link', { name: /Profile and settings/ })).toHaveAttribute(
+      'href',
+      '/profile',
+    );
+    expect(screen.queryByLabelText('Appearance')).not.toBeInTheDocument();
   });
 });

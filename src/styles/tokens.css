@@ -9,8 +9,9 @@
  *   tablet  640–1023  narrow left rail
  *   desktop ≥ 1024px  240px left sidebar; content fills the window up to --content-max
  *
- * Light is the default. Dark mode follows the system setting, unless the
- * person picks Light or Dark in settings (data-theme on <html>).
+ * Light is the default on every device. Dark mode is only used when the
+ * person picks it in Profile and settings (data-theme="dark" on <html>);
+ * the device's own dark setting is ignored on purpose.
  */
 :root {
   color-scheme: light;
@@ -137,58 +138,18 @@
   --duration-base: 200ms;
 }
 
-/* ---------- Dark mode ---------- */
-/* Every pair here passes WCAG AA contrast, checked by the axe browser tests. */
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-    --ink: #ecebf7;
-    --muted: #a6a5c2;
-    --ground: #0e0d1c;
-    --surface: #1a1930;
-    --line: #2b2a45;
-    --primary: #4a3af0;
-    --primary-strong: #5d4ef5;
-    --primary-soft: #26224f;
-    --accent: #aaa2ff;
-    --accent-strong: #c9c3ff;
-    --money-in: #3fd6a3;
-    --money-in-soft: #123a30;
-    --money-in-strong: #8af0c8;
-    --money-in-muted: #a9d9c6;
-    --border-strong: #77759a;
-    --input-border: #4a4970;
-    --muted-strong: #c7c6e0;
-    --segmented: #27263f;
-    --danger: #ff7d97;
-    --danger-soft: #3f1b28;
-    --focus-ring: #aaa2ff;
-    --chip-on-bg: #ecebf7;
-    --chip-on-fg: #17163a;
-    --toast-bg: #ecebf7;
-    --toast-fg: #17163a;
-    --toast-action: #3d2be8;
-    --hover: rgb(255 255 255 / 0.08);
-    --heat-1: #241f4a;
-    --heat-2: #312a70;
-    --heat-3: #4537aa;
-    --heat-4: #5a49e6;
-    --ribbon-other: #4a4868;
-    --bar-past: #3f3a80;
-    --repeat-dot: #aaa2ff;
-    --primary-soft-line: #3a3570;
-    --shadow-fab: 0 10px 24px rgb(0 0 0 / 0.45);
-  }
-}
+/* ---------- Dark mode (opt-in) ---------- */
+/* Neutral greys for the page, panels and lines, so the purple stays on the
+   main card and buttons as in light mode. Every pair passes WCAG AA contrast,
+   checked by the axe browser tests. */
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --ink: #ecebf7;
-  --muted: #a6a5c2;
-  --ground: #0e0d1c;
-  --surface: #1a1930;
-  --line: #2b2a45;
+  --ink: #ececf1;
+  --muted: #a3a3ad;
+  --ground: #121214;
+  --surface: #1c1c20;
+  --line: #2c2c32;
   --primary: #4a3af0;
   --primary-strong: #5d4ef5;
   --primary-soft: #26224f;
@@ -198,16 +159,16 @@
   --money-in-soft: #123a30;
   --money-in-strong: #8af0c8;
   --money-in-muted: #a9d9c6;
-  --border-strong: #77759a;
-  --input-border: #4a4970;
+  --border-strong: #7a7a85;
+  --input-border: #4a4a55;
   --muted-strong: #c7c6e0;
-  --segmented: #27263f;
+  --segmented: #27272d;
   --danger: #ff7d97;
   --danger-soft: #3f1b28;
   --focus-ring: #aaa2ff;
-  --chip-on-bg: #ecebf7;
+  --chip-on-bg: #ececf1;
   --chip-on-fg: #17163a;
-  --toast-bg: #ecebf7;
+  --toast-bg: #ececf1;
   --toast-fg: #17163a;
   --toast-action: #3d2be8;
   --hover: rgb(255 255 255 / 0.08);
@@ -215,7 +176,7 @@
   --heat-2: #312a70;
   --heat-3: #4537aa;
   --heat-4: #5a49e6;
-  --ribbon-other: #4a4868;
+  --ribbon-other: #4a4a52;
   --bar-past: #3f3a80;
   --repeat-dot: #aaa2ff;
   --primary-soft-line: #3a3570;

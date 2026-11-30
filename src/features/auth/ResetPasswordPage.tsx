@@ -64,11 +64,11 @@ export function ResetPasswordPage() {
         <div className={styles.heading}>
           <h1 className={styles.title}>You're already logged in</h1>
           <p className={styles.subtitle}>
-            To choose a new password, use Change password in Accounts and settings.
+            To choose a new password, use Change password in Profile and settings.
           </p>
         </div>
-        <Link to="/accounts" className={styles.primaryLink}>
-          Go to Accounts and settings
+        <Link to="/profile" className={styles.primaryLink}>
+          Go to Profile and settings
         </Link>
       </div>
     );

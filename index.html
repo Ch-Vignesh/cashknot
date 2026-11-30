@@ -7,16 +7,19 @@
       name="description"
       content="CashKnot: a free, open-source expense tracker for rupees across your banks, cards, wallets and UPI apps."
     />
-    <meta name="theme-color" content="#3D2BE8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0E0D1C" media="(prefers-color-scheme: dark)" />
-    <meta name="color-scheme" content="light dark" />
+    <!-- Light on every device; Dark only when picked in Profile and settings. -->
+    <meta name="theme-color" content="#3D2BE8" />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>CashKnot</title>
     <script>
-      // Apply a chosen Light or Dark theme before the first paint, so there's no flash.
+      // Apply a chosen Dark theme before the first paint, so there's no flash.
       try {
-        var theme = localStorage.getItem('cashknot.theme');
-        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        if (localStorage.getItem('cashknot.theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').content = '#121214';
+          document.querySelector('meta[name="color-scheme"]').content = 'dark';
+        }
       } catch (e) {}
     </script>
   </head>

@@ -1,27 +1,20 @@
 import type { ComponentType } from 'react';
 import { Link, NavLink, Outlet, useMatch } from 'react-router';
 import { useAuth } from '../features/auth/authContext';
-import { useLogOut } from '../features/auth/useLogOut';
 import { EditorLink } from '../features/entries/EditorLink';
 import { EntryDialog } from '../features/entries/EntryDialog';
+import { Avatar } from '../ui/Avatar';
 import { FlashNotice } from '../ui/FlashNotice';
 import { PrivacyToggle } from '../ui/PrivacyToggle';
 import { useShortcuts } from './useShortcuts';
-import {
-  AccountsIcon,
-  CalendarIcon,
-  HomeIcon,
-  InsightsIcon,
-  LogOutIcon,
-  PlusIcon,
-} from '../ui/icons';
+import { AccountsIcon, CalendarIcon, HomeIcon, InsightsIcon, PlusIcon } from '../ui/icons';
 import styles from './AppShell.module.css';
 
 interface NavItem {
   to: string;
   label: string;
   Icon: ComponentType<{ size?: number }>;
-  /** Phones reach Accounts through the settings button on Home instead. */
+  /** Phones reach Accounts through the button on the Home card instead. */
   hiddenOnPhone?: boolean;
 }
 
@@ -39,7 +32,6 @@ const NAV_ITEMS: readonly NavItem[] = [
  */
 export function AppShell() {
   const { user, configured } = useAuth();
-  const { logOut, pending } = useLogOut();
   const adding = useMatch('/add');
   const editing = useMatch('/entries/:id');
   useShortcuts();
@@ -78,29 +70,24 @@ export function AppShell() {
           </ul>
         </nav>
 
-        {/* Tablet and desktop. Phones have these on their screens and in Accounts. */}
+        {/* Tablet and desktop. Phones reach these from the top of Home. */}
         <div className={styles.privacy}>
           <PrivacyToggle tone="nav" />
         </div>
         <div className={styles.account}>
-          {configured ? (
-            <>
-              <p className={styles.accountEmail} title={user?.email}>
-                {user?.email}
-              </p>
-              <button
-                type="button"
-                className={styles.logOut}
-                onClick={() => logOut(false)}
-                disabled={pending !== null}
-              >
-                <LogOutIcon size={22} />
-                <span>{pending ? 'Logging out…' : 'Log out'}</span>
-              </button>
-            </>
-          ) : (
-            <p className={styles.accountEmail}>Saved in this browser</p>
-          )}
+          <NavLink to="/profile" className={styles.profileLink}>
+            <Avatar name={user?.name} email={user?.email} size="sm" />
+            {/* The rail shows a short label; the sidebar shows who is logged in. */}
+            <span className={styles.profileShort}>Profile</span>
+            <span className={styles.profileLong}>
+              <span className={styles.profileName}>
+                {configured ? (user?.name ?? 'Profile and settings') : 'Profile and settings'}
+              </span>
+              <span className={styles.profileEmail}>
+                {configured ? user?.email : 'Saved in this browser'}
+              </span>
+            </span>
+          </NavLink>
         </div>
       </div>
 
