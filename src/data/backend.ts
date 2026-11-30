@@ -40,4 +40,6 @@ export interface Backend {
   deleteTag(id: string): Promise<void>;
   /** Replaces everything, for "Import → Replace", sample data and "Delete all data". */
   replaceAll(snapshot: Snapshot): Promise<void>;
+  /** What's on screen now, for backends that keep a copy on the device. */
+  remember?(snapshot: Snapshot): void;
 }

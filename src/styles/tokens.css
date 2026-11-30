@@ -39,6 +39,7 @@
   --segmented: #e7e6f2; /* segmented control track (design canvas) */
   --danger: #c0254a; /* form errors: 5.8:1 on white */
   --danger-soft: #fde7ec; /* error notes; --ink on it is 14:1 */
+  --warning-soft: #fff3d1; /* offline and waiting-to-sync notes */
   --focus-ring: #3d2be8;
   --on-tag: #17163a; /* text on tag and account colors, in both themes */
   --chip-on-bg: #17163a; /* picked chips and segments */
@@ -165,6 +166,7 @@
   --segmented: #27272d;
   --danger: #ff7d97;
   --danger-soft: #3f1b28;
+  --warning-soft: #3a3016;
   --focus-ring: #aaa2ff;
   --chip-on-bg: #ececf1;
   --chip-on-fg: #17163a;

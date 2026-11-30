@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { clearOfflineData } from '../../data/offlineStorage';
 import { useAuth } from './authContext';
 import type { FriendlyAuthError } from './authErrors';
 
@@ -8,7 +9,7 @@ import type { FriendlyAuthError } from './authErrors';
  * also ends the sessions on the user's other phones and browsers.
  */
 export function useLogOut() {
-  const { signOut } = useAuth();
+  const { signOut, user } = useAuth();
   const navigate = useNavigate();
   const [pending, setPending] = useState<'here' | 'everywhere' | null>(null);
   const [error, setError] = useState<FriendlyAuthError | null>(null);
@@ -22,6 +23,8 @@ export function useLogOut() {
       setError(result.error);
       return;
     }
+    // Nothing about this account stays in the browser.
+    if (user) void clearOfflineData(user.id);
     navigate('/login', {
       replace: true,
       state: {

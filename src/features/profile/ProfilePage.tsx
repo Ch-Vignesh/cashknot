@@ -298,6 +298,19 @@ function Preferences() {
 
 function LogOutGroup() {
   const { logOut, pending, error } = useLogOut();
+  const { store } = useData();
+  const confirmAndLogOut = (everywhere: boolean) => {
+    const waiting = store.syncing?.syncStatus().pending ?? 0;
+    if (
+      waiting > 0 &&
+      !window.confirm(
+        `${waiting} ${waiting === 1 ? 'change' : 'changes'} made offline haven’t synced yet and will be lost if you log out. Log out anyway?`,
+      )
+    ) {
+      return;
+    }
+    void logOut(everywhere);
+  };
   return (
     <section className={settings.group} aria-labelledby="profile-log-out">
       <h2 id="profile-log-out" className={settings.groupTitle}>
@@ -308,7 +321,7 @@ function LogOutGroup() {
         <button
           type="button"
           className={`${account.rowButton} ${styles.firstRow}`}
-          onClick={() => void logOut(false)}
+          onClick={() => confirmAndLogOut(false)}
           disabled={pending !== null}
         >
           <LogOutIcon size={20} />
@@ -319,7 +332,7 @@ function LogOutGroup() {
         <button
           type="button"
           className={account.rowButton}
-          onClick={() => void logOut(true)}
+          onClick={() => confirmAndLogOut(true)}
           disabled={pending !== null}
         >
           <LogOutIcon size={20} />

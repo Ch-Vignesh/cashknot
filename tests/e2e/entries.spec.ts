@@ -271,7 +271,7 @@ test('export a backup, delete everything, then import it back', async ({ page })
   ).toBeVisible();
 });
 
-test('network off: saving says so, and the app reloads to a clear message', async ({
+test('works offline: saves wait on the device, the app reopens, and it syncs when back', async ({
   page,
   context,
 }) => {
@@ -283,28 +283,34 @@ test('network off: saving says so, and the app reloads to a clear message', asyn
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
 
-  // Saving needs the internet: nothing is half-saved, and the message says why.
+  // Offline, a save stays on screen and waits on the device.
   await context.setOffline(true);
   fake.offline = true;
   await page.getByRole('link', { name: 'Add entry' }).click();
   const dialog = page.getByRole('dialog', { name: 'New entry' });
   await dialog.getByLabel('Amount').fill('60');
+  await dialog.getByLabel('What was it for?').fill('Curd');
   await dialog.getByRole('button', { name: 'Save expense' }).click();
-  await expect(
-    dialog.getByText("Couldn't save. Check your connection and try again."),
-  ).toBeVisible();
-  await expect(page.getByText(/^Not saved\. You're offline/)).toBeVisible();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('link', { name: /Curd/ })).toBeVisible();
+  const badge = page.getByRole('status').filter({ hasText: /waiting to sync/ });
+  await expect(badge).toContainText('Offline');
   expect(fake.rows('entries')).toEqual([]);
 
-  // The installed app still opens offline, and offers to try again.
+  // The installed app reopens offline, from what this device saved.
   await page.reload();
-  await expect(page.getByText("Couldn't load your data")).toBeVisible();
-  await expect(page.getByText(/You're offline/)).toBeVisible();
-
-  await context.setOffline(false);
-  fake.offline = false;
-  await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Curd/ })).toBeVisible();
+  await expect(badge).toBeVisible();
+
+  // Back online: it syncs by itself and says so.
+  fake.offline = false;
+  await context.setOffline(false);
+  await expect(page.getByText(/^Synced \d+ changes? made offline\.$/)).toBeVisible();
+  await expect(badge).toBeHidden();
+  expect(fake.rows('entries')).toEqual([
+    expect.objectContaining({ title: 'Curd', amount_paise: 6000 }),
+  ]);
 });
 
 test('desktop shortcuts: N jumps to Quick add, arrows change month', async ({ page }) => {

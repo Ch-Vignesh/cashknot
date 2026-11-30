@@ -32,6 +32,55 @@ export function DataProvider({ backend, children }: { backend: Backend; children
     [store, toast],
   );
 
+  // Offline queue: send it when the connection is back, and say when it's done.
+  useEffect(() => {
+    const sync = store.syncing;
+    if (!sync) return;
+    // The most changes seen waiting since the last "Synced" message.
+    let waiting = sync.syncStatus().pending;
+    const offStatus = sync.subscribeSync(() => {
+      const now = sync.syncStatus();
+      waiting = Math.max(waiting, now.pending);
+      if (waiting > 0 && now.pending === 0 && !now.offline && !now.syncing) {
+        toast.show({
+          message: `Synced ${waiting} ${waiting === 1 ? 'change' : 'changes'} made offline.`,
+        });
+        waiting = 0;
+      }
+    });
+    const offDropped = sync.onDropped((error) =>
+      toast.show({ message: `A change made offline couldn't be saved: ${error.message}` }),
+    );
+    const trySync = () => {
+      if (sync.syncStatus().pending > 0) void sync.sync();
+    };
+    window.addEventListener('online', trySync);
+    const timer = window.setInterval(trySync, 30_000);
+    return () => {
+      offStatus();
+      offDropped();
+      window.removeEventListener('online', trySync);
+      window.clearInterval(timer);
+    };
+  }, [store, toast]);
+
+  // Back in the tab: pick up changes made in the widget or on another device.
+  useEffect(() => {
+    if (!store.syncing) return;
+    let lastRefresh = Date.now();
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastRefresh < 20_000) return;
+      lastRefresh = Date.now();
+      void store.refresh();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
+  }, [store]);
+
   const ready = state.status === 'ready';
   // Rules change on import, sample data, resume and edits: re-run then too.
   const rules = state.data.repeatRules;

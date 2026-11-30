@@ -5,6 +5,7 @@ import { EditorLink } from '../features/entries/EditorLink';
 import { EntryDialog } from '../features/entries/EntryDialog';
 import { Avatar } from '../ui/Avatar';
 import { FlashNotice } from '../ui/FlashNotice';
+import { SyncBadge } from '../features/sync/SyncBadge';
 import { PrivacyToggle } from '../ui/PrivacyToggle';
 import { useShortcuts } from './useShortcuts';
 import { AccountsIcon, CalendarIcon, HomeIcon, InsightsIcon, PlusIcon } from '../ui/icons';
@@ -93,6 +94,7 @@ export function AppShell() {
 
       <main id="main" className={styles.main} tabIndex={-1}>
         <div className={styles.content}>
+          <SyncBadge />
           <Outlet />
         </div>
       </main>

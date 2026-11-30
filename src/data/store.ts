@@ -10,6 +10,7 @@ import type {
   Tag,
 } from '../domain/types';
 import type { Backend, BackendKind, Snapshot } from './backend';
+import { isSyncingBackend, type SyncingBackend } from './offlineBackend';
 
 export type DataStatus = 'loading' | 'ready' | 'error';
 
@@ -74,6 +75,8 @@ export class DataStore {
     persisted: null,
   };
   private listeners = new Set<() => void>();
+  /** Saves still on their way; a background refresh waits for none. */
+  private inFlight = 0;
   private errorListeners = new Set<(error: Error) => void>();
 
   private readonly backend: Backend;
@@ -88,6 +91,11 @@ export class DataStore {
 
   get backendKind(): BackendKind {
     return this.backend.kind;
+  }
+
+  /** Offline queue and sync, when the backend has them (the Supabase one does). */
+  get syncing(): SyncingBackend | null {
+    return isSyncingBackend(this.backend) ? this.backend : null;
   }
 
   /** Called when a save fails (after the change on screen is undone). */
@@ -123,13 +131,17 @@ export class DataStore {
   private async commit(next: Snapshot, persist: () => Promise<void>): Promise<void> {
     const previous = this.data;
     this.setState({ data: next });
+    this.inFlight += 1;
     try {
       await persist();
+      this.backend.remember?.(this.data);
     } catch (error) {
       this.setState({ data: previous });
       const failure = error instanceof Error ? error : new Error(String(error));
       this.errorListeners.forEach((listener) => listener(failure));
       throw failure;
+    } finally {
+      this.inFlight -= 1;
     }
   }
 
@@ -138,12 +150,30 @@ export class DataStore {
     try {
       const data = await this.backend.load();
       this.setState({ status: 'ready', data });
+      this.backend.remember?.(data);
       void this.checkPersisted();
     } catch (error) {
       this.setState({
         status: 'error',
         error: error instanceof Error ? error.message : String(error),
       });
+    }
+  }
+
+  /**
+   * Reloads quietly (no loading screen), e.g. when the tab comes back into
+   * view, so changes from the widget or another device show up. Skipped
+   * while a save is on its way, so nothing on screen is lost.
+   */
+  async refresh(): Promise<void> {
+    if (this.state.status !== 'ready' || this.inFlight > 0) return;
+    try {
+      const data = await this.backend.load();
+      if (this.inFlight > 0) return;
+      this.setState({ data });
+      this.backend.remember?.(data);
+    } catch {
+      // Offline or the server is unreachable: keep what's on screen.
     }
   }
 
