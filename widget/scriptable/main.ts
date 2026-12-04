@@ -1,8 +1,8 @@
 import { monthOf, RECEIVED_TYPES, shiftMonth } from '../../src/domain/calc';
 import { todayLocal } from '../../src/domain/dates';
-import { formatPaise } from '../../src/domain/money';
+import { formatPaise, parseAmount } from '../../src/domain/money';
 import type { Entry, ReceivedType } from '../../src/domain/types';
-import { createApi, WidgetError, type Http, type Session } from '../../src/widget/api';
+import { createApi, WidgetError, type Api, type Http, type Session } from '../../src/widget/api';
 import {
   loadForWidget,
   readOutbox,
@@ -12,13 +12,14 @@ import {
   type SessionStore,
 } from '../../src/widget/device';
 import {
+  readBridgeUrl,
   sheetHtml,
-  signInHtml,
   type SheetMessage,
   type SheetModel,
   type SheetRow,
 } from '../../src/widget/sheet';
 import { widgetView, type WidgetData, type WidgetView } from '../../src/widget/summary';
+import { FONT_CSS } from './fonts';
 
 /**
  * The CashKnot widget for Scriptable. The loader script the user pastes into
@@ -490,49 +491,210 @@ function entryFrom(msg: Extract<SheetMessage, { type: 'save' }>): Entry {
   return { ...base, kind: 'spent', accountId: msg.accountId, via: null, tagIds: [msg.tagId] };
 }
 
-/** Shows a WebView and answers its messages until it's closed. */
-async function converse(
-  html: string,
-  onMessage: (msg: SheetMessage, reply: (value: object) => Promise<void>) => Promise<void>,
-) {
-  const view = new WebView();
-  await view.loadHTML(html);
-  let open = true;
-  const closed = view.present(false).then(() => {
-    open = false;
-    return null;
-  });
-  const reply = async (value: object) => {
-    await view.evaluateJavaScript(`cashknotResult(${JSON.stringify(value)})`, false);
-  };
-  while (open) {
-    const raw = await Promise.race([
-      view.evaluateJavaScript('cashknotWait(completion)', true),
-      closed,
-    ]);
-    if (raw === null || !open) break;
-    let msg: SheetMessage;
-    try {
-      msg = JSON.parse(String(raw)) as SheetMessage;
-    } catch {
+// ---------- In the app ----------
+
+type SaveMessage = Extract<SheetMessage, { type: 'save' }>;
+
+/** A native message box. */
+async function notice(title: string, message: string) {
+  const alert = new Alert();
+  alert.title = title;
+  alert.message = message;
+  alert.addAction('OK');
+  await alert.presentAlert();
+}
+
+/**
+ * Asks for the CashKnot email and password in a native alert until sign-in
+ * works or the person cancels. Only the login token is kept, in the Keychain.
+ */
+async function signIn(api: Api): Promise<boolean> {
+  let message =
+    'Use your CashKnot email and password. Only a login token is kept, in this iPhone’s Keychain.';
+  let email = '';
+  for (;;) {
+    const alert = new Alert();
+    alert.title = 'Sign in to CashKnot';
+    alert.message = message;
+    alert.addTextField('Email', email).setEmailAddressKeyboard();
+    alert.addSecureTextField('Password', '');
+    alert.addAction('Sign in');
+    alert.addCancelAction('Not now');
+    if ((await alert.presentAlert()) === -1) return false;
+    email = alert.textFieldValue(0).trim();
+    const password = alert.textFieldValue(1);
+    if (!email || !password) {
+      message = 'Enter your email and password.';
       continue;
     }
-    await onMessage(msg, reply);
+    try {
+      keychain.set(await api.signIn(email, password));
+      return true;
+    } catch (error) {
+      message = error instanceof WidgetError ? error.message : 'Couldn’t sign in. Try again.';
+    }
   }
 }
 
-/** First run with no internet: nothing to show yet. */
-function messageHtml(): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CashKnot</title></head>
-<body style="margin:0;background:#F3F4FA;color:${INK};font-family:-apple-system,system-ui,sans-serif">
-<main style="max-width:520px;margin:0 auto;padding:32px 24px"><h1 style="font-size:22px">Connect once to finish</h1>
-<p style="color:#4A4870;line-height:1.5">The widget needs the internet one time to load your accounts and tags. After that, adding works offline too.</p></main></body></html>`;
+/**
+ * Shows the quick-add form and handles its messages until it's closed.
+ * The page's messages arrive as blocked load requests, so nothing is kept
+ * waiting inside the WebView while it's on screen. Resolves with whether
+ * the page ever sent a message, which shows it loaded and can talk to us.
+ */
+async function showForm(
+  html: string,
+  onMessage: (msg: SheetMessage, reply: (value: object) => Promise<void>) => Promise<void>,
+): Promise<boolean> {
+  const view = new WebView();
+  let heard = false;
+  let work = Promise.resolve();
+  const reply = async (value: object) => {
+    await view.evaluateJavaScript(`cashknotResult(${JSON.stringify(value)})`, false);
+  };
+  view.shouldAllowRequest = (request) => {
+    const msg = readBridgeUrl(request.url);
+    if (msg === undefined) return true;
+    heard = true;
+    if (msg && msg.type !== 'ready')
+      work = work
+        .then(() => onMessage(msg, reply))
+        .catch((error: unknown) => console.error(`CashKnot: ${String(error)}`));
+    return false;
+  };
+  await view.loadHTML(html);
+  await view.present(false);
+  await work;
+  return heard;
+}
+
+/**
+ * The short way to add an expense with native alerts, for when the form
+ * can't show on this iPhone: amount and title, then a tag. Saves for today
+ * from the usual account.
+ */
+async function quickAddNative(model: SheetModel, save: (msg: SaveMessage) => Promise<boolean>) {
+  if (!model.defaultAccountId) {
+    await notice('Add an account first', 'Open CashKnot, add an account, then try again.');
+    return;
+  }
+  let message = 'For today, from your usual account.';
+  let amount = '';
+  let title = '';
+  let amountPaise: number;
+  for (;;) {
+    const alert = new Alert();
+    alert.title = 'New expense';
+    alert.message = message;
+    alert.addTextField('Amount, like 340.50', amount).setDecimalPadKeyboard();
+    alert.addTextField('What was it for?', title);
+    alert.addAction('Next');
+    alert.addCancelAction('Cancel');
+    if ((await alert.presentAlert()) === -1) return;
+    amount = alert.textFieldValue(0);
+    title = alert.textFieldValue(1).trim();
+    const parsed = parseAmount(amount);
+    if (parsed.ok) {
+      amountPaise = parsed.paise;
+      break;
+    }
+    message = 'Enter an amount like 340 or 340.50.';
+  }
+  const pick = new Alert();
+  pick.title = 'Tag';
+  pick.message = title ? `${formatPaise(amountPaise)}, ${title}` : formatPaise(amountPaise);
+  for (const tag of model.tags) pick.addAction(tag.name);
+  pick.addCancelAction('Cancel');
+  const index = await pick.presentSheet();
+  if (index === -1) return;
+  const synced = await save({
+    type: 'save',
+    kind: 'spent',
+    amountPaise,
+    title,
+    date: model.today,
+    tagId: model.tags[index]?.id ?? model.unknownTagId,
+    receivedType: 'cashback',
+    accountId: model.defaultAccountId,
+    toAccountId: '',
+  });
+  await notice(
+    'Saved',
+    synced
+      ? 'The widget and website show it in a moment.'
+      : 'Saved on this phone. It syncs when you’re back online.',
+  );
 }
 
 function previousDay(date: string): string {
   const d = new Date(`${date}T12:00:00`);
   d.setDate(d.getDate() - 1);
   return todayLocal(d);
+}
+
+/** The widget was tapped, or the script was run in Scriptable. */
+async function runInApp(
+  api: Api,
+  kv: KeyValue,
+  load: () => Promise<Loaded>,
+  today: string,
+  siteUrl: string,
+) {
+  console.log('CashKnot: starting');
+  if (!keychain.get() && !(await signIn(api))) return;
+  let loaded = await load();
+  if (loaded.state === 'signed-out') {
+    if (!(await signIn(api))) return;
+    loaded = await load();
+  }
+  if (!loaded.data) {
+    await notice(
+      'Connect once to finish',
+      'The widget needs the internet one time to load your accounts and tags. After that, adding works offline too.',
+    );
+    return;
+  }
+  const data = loaded.data;
+  const waiting = new Set(readOutbox(kv).map((e) => e.id));
+  const model = sheetModel(data, today, previousDay(today), loaded.state === 'offline', waiting);
+
+  const save = async (msg: SaveMessage) => {
+    const entry = entryFrom(msg);
+    const { synced } = await saveEntry(api, kv, keychain, entry);
+    data.entries.push(entry);
+    if (!synced) waiting.add(entry.id);
+    else
+      for (const id of [...waiting])
+        if (!readOutbox(kv).some((e) => e.id === id)) waiting.delete(id);
+    return synced;
+  };
+
+  console.log('CashKnot: showing the add form');
+  const heard = await showForm(sheetHtml(model, FONT_CSS), async (msg, reply) => {
+    if (msg.type === 'open') {
+      Safari.open(siteUrl);
+      return;
+    }
+    if (msg.type !== 'save') return;
+    try {
+      const synced = await save(msg);
+      await reply({ ok: true, synced, todayRows: rowsFor(data, today, waiting) });
+    } catch (error) {
+      await reply({
+        ok: false,
+        message: error instanceof Error ? error.message : 'Couldn’t save. Try again.',
+      });
+    }
+  });
+  if (heard) return;
+
+  console.log('CashKnot: the add form never reported back');
+  const offer = new Alert();
+  offer.title = 'The add form didn’t load';
+  offer.message = 'Add an expense with a few quick questions instead?';
+  offer.addAction('Add an expense');
+  offer.addCancelAction('Close');
+  if ((await offer.presentAlert()) === 0) await quickAddNative(model, save);
 }
 
 export async function run(context: { siteUrl: string }): Promise<void> {
@@ -555,59 +717,15 @@ export async function run(context: { siteUrl: string }): Promise<void> {
     return;
   }
 
-  // In the app: sign in first if needed (or again, if the login has ended).
-  const signIn = () =>
-    converse(signInHtml(), async (msg, reply) => {
-      if (msg.type !== 'signIn') return;
-      try {
-        keychain.set(await api.signIn(msg.email, msg.password));
-        await reply({ ok: true });
-      } catch (error) {
-        await reply({
-          ok: false,
-          message: error instanceof WidgetError ? error.message : 'Couldn’t sign in. Try again.',
-        });
-      }
-    });
-  if (!keychain.get()) await signIn();
-  let loaded = keychain.get() ? await load() : null;
-  if (loaded?.state === 'signed-out') {
-    await signIn();
-    loaded = keychain.get() ? await load() : null;
+  // Scriptable doesn't always show errors from async code, so say what went wrong.
+  try {
+    await runInApp(api, kv, load, today, context.siteUrl);
+  } catch (error) {
+    console.error(error);
+    await notice(
+      'CashKnot hit a problem',
+      `${error instanceof Error ? error.message : String(error)}\n\nIf it keeps happening, take a screenshot of this.`,
+    );
   }
-  if (!loaded?.data) {
-    if (loaded) await converse(messageHtml(), async () => {});
-    Script.complete();
-    return;
-  }
-  const data = loaded.data;
-  const waiting = new Set(readOutbox(kv).map((e) => e.id));
-  const yesterday = previousDay(today);
-
-  await converse(
-    sheetHtml(sheetModel(data, today, yesterday, loaded.state === 'offline', waiting)),
-    async (msg, reply) => {
-      if (msg.type === 'open') {
-        Safari.open(context.siteUrl);
-        return;
-      }
-      if (msg.type !== 'save') return;
-      try {
-        const entry = entryFrom(msg);
-        const { synced } = await saveEntry(api, kv, keychain, entry);
-        data.entries.push(entry);
-        if (!synced) waiting.add(entry.id);
-        else
-          for (const id of [...waiting])
-            if (!readOutbox(kv).some((e) => e.id === id)) waiting.delete(id);
-        await reply({ ok: true, synced, todayRows: rowsFor(data, today, waiting) });
-      } catch (error) {
-        await reply({
-          ok: false,
-          message: error instanceof Error ? error.message : 'Couldn’t save. Try again.',
-        });
-      }
-    },
-  );
   Script.complete();
 }

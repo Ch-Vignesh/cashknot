@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeSupabase, type FakeSupabase } from '../../src/test/fakeSupabase';
 
 /**
@@ -46,6 +46,16 @@ let replies: unknown[];
 /** One list of page messages per WebView, in the order they're shown. */
 let pages: Array<Array<Record<string, unknown>>>;
 let htmls: string[];
+/**
+ * What the person does in each native alert, in order: the text typed, and
+ * the button picked by index (-1 cancels) or by title.
+ */
+let answers: Array<{ fields?: string[]; pick: number | string }>;
+/** Titles of the alerts shown. */
+let alerts: string[];
+/** Whether the fake WebView let an ordinary page load through. */
+let allowedPageLoad: boolean | null;
+let webViewBroken: boolean;
 
 function installScriptable(cfg: { runsInWidget: boolean; widgetFamily?: string | null }) {
   class FakeRequest {
@@ -61,6 +71,10 @@ function installScriptable(cfg: { runsInWidget: boolean; widgetFamily?: string |
     async loadString() {
       if (fake.offline) throw new Error('The Internet connection appears to be offline.');
       if (this.url.includes('/auth/v1/token')) {
+        if (this.body.includes('"password":"wrong"')) {
+          this.response = { statusCode: 400 };
+          return JSON.stringify({ error: 'invalid_grant' });
+        }
         this.response = { statusCode: 200 };
         return JSON.stringify({
           access_token: 'access',
@@ -74,29 +88,60 @@ function installScriptable(cfg: { runsInWidget: boolean; widgetFamily?: string |
       return res.body;
     }
   }
+  /** Sends the page's messages the way the real page does: blocked loads of bridge URLs. */
   class FakeWebView {
+    shouldAllowRequest: (request: { url: string }) => boolean = () => true;
     private messages: Array<Record<string, unknown>>;
-    private close!: () => void;
     constructor() {
       this.messages = pages.shift() ?? [];
     }
     async loadHTML(html: string) {
+      if (webViewBroken) throw new Error('The web view broke');
       htmls.push(html);
+      allowedPageLoad = this.shouldAllowRequest({ url: 'about:blank' });
     }
-    present() {
-      return new Promise<void>((resolve) => {
-        this.close = resolve;
-      });
+    async present() {
+      for (const msg of this.messages) {
+        const url = `cashknot-bridge://m?d=${encodeURIComponent(JSON.stringify(msg))}`;
+        if (this.shouldAllowRequest({ url })) throw new Error('A bridge message was let through');
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
     }
     evaluateJavaScript(js: string, useCallback?: boolean) {
-      if (!useCallback) {
-        replies.push(JSON.parse(js.slice('cashknotResult('.length, -1)));
-        return Promise.resolve(null);
-      }
-      const next = this.messages.shift();
-      if (next) return Promise.resolve(JSON.stringify(next));
-      setTimeout(() => this.close(), 0);
-      return new Promise(() => {});
+      if (useCallback) throw new Error('Nothing should wait on the page');
+      replies.push(JSON.parse(js.slice('cashknotResult('.length, -1)));
+      return Promise.resolve(null);
+    }
+  }
+  class FakeAlert {
+    title = '';
+    message = '';
+    private values: string[] = [];
+    private fields = 0;
+    private actions: string[] = [];
+    addAction(title: string) {
+      this.actions.push(title);
+    }
+    addCancelAction() {}
+    addTextField(_placeholder?: string, text = '') {
+      this.values[this.fields++] = text;
+      return { setDecimalPadKeyboard() {}, setEmailAddressKeyboard() {} };
+    }
+    addSecureTextField(placeholder?: string, text = '') {
+      return this.addTextField(placeholder, text);
+    }
+    textFieldValue(index: number) {
+      return this.values[index] ?? '';
+    }
+    async presentAlert() {
+      alerts.push(this.title);
+      const answer = answers.shift();
+      if (!answer) throw new Error(`No answer for the alert “${this.title}”`);
+      answer.fields?.forEach((value, i) => (this.values[i] = value));
+      return typeof answer.pick === 'string' ? this.actions.indexOf(answer.pick) : answer.pick;
+    }
+    presentSheet() {
+      return this.presentAlert();
     }
   }
   const fm = {
@@ -140,6 +185,7 @@ function installScriptable(cfg: { runsInWidget: boolean; widgetFamily?: string |
     },
     Request: FakeRequest,
     WebView: FakeWebView,
+    Alert: FakeAlert,
     Keychain: {
       set: (k: string, v: string) => void keychain.set(k, v),
       get: (k: string) => keychain.get(k),
@@ -211,6 +257,16 @@ beforeEach(() => {
   replies = [];
   pages = [];
   htmls = [];
+  answers = [];
+  alerts = [];
+  allowedPageLoad = null;
+  webViewBroken = false;
+  vi.spyOn(console, 'log').mockImplementation(() => {});
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe('Scriptable widget script', { timeout: 15_000 }, () => {
@@ -219,11 +275,15 @@ describe('Scriptable widget script', { timeout: 15_000 }, () => {
     expect(texts(shown!)).toContain('Sign in to CashKnot');
   });
 
-  it('signs in from the app, then saves an entry from the form', async () => {
+  it('signs in with a native alert, then saves an entry from the form', async () => {
     const groceries = String(fake.rows('tags').find((t) => t.name === 'Groceries')!.id);
+    answers = [
+      { fields: ['me@example.com', 'wrong'], pick: 'Sign in' },
+      { fields: ['me@example.com', 'Rupee2026'], pick: 'Sign in' },
+    ];
     pages = [
-      [{ type: 'signIn', email: 'me@example.com', password: 'Rupee2026' }],
       [
+        { type: 'ready' },
         {
           type: 'save',
           kind: 'spent',
@@ -239,13 +299,64 @@ describe('Scriptable widget script', { timeout: 15_000 }, () => {
       ],
     ];
     await run({ runsInWidget: false });
+    expect(alerts).toEqual(['Sign in to CashKnot', 'Sign in to CashKnot']);
     expect(keychain.has('cashknot.session')).toBe(true);
-    expect(htmls[1]).toContain('Groceries');
-    expect(replies).toEqual([{ ok: true }, expect.objectContaining({ ok: true, synced: true })]);
+    expect(htmls).toHaveLength(1);
+    expect(htmls[0]).toContain('Groceries');
+    expect(allowedPageLoad).toBe(true);
+    expect(replies).toEqual([expect.objectContaining({ ok: true, synced: true })]);
     expect(fake.rows('entries')).toEqual([
       expect.objectContaining({ title: 'Curd', amount_paise: 6000, tag_ids: [groceries] }),
     ]);
     expect(opened).toEqual(['https://example.github.io/cashknot/']);
+  });
+
+  it('the form needs nothing from the network: its fonts come with it', async () => {
+    signedIn();
+    pages = [[{ type: 'ready' }]];
+    await run({ runsInWidget: false });
+    expect(htmls[0]).toContain("@font-face{font-family:'Figtree'");
+    expect(htmls[0]).toContain('data:font/woff2;base64,');
+    expect(htmls[0]).not.toMatch(/https?:\/\//);
+    expect(alerts).toEqual([]);
+  });
+
+  it('if the form never loads, adds an expense with native alerts instead', async () => {
+    signedIn();
+    const groceries = String(fake.rows('tags').find((t) => t.name === 'Groceries')!.id);
+    pages = [[]];
+    answers = [
+      { pick: 'Add an expense' },
+      { fields: ['abc', ''], pick: 'Next' },
+      { fields: ['1,240.50', 'Curd'], pick: 'Next' },
+      { pick: 'Groceries' },
+      { pick: 'OK' },
+    ];
+    await run({ runsInWidget: false });
+    expect(alerts).toEqual([
+      'The add form didn’t load',
+      'New expense',
+      'New expense',
+      'Tag',
+      'Saved',
+    ]);
+    expect(fake.rows('entries')).toEqual([
+      expect.objectContaining({
+        kind: 'spent',
+        title: 'Curd',
+        amount_paise: 124050,
+        tag_ids: [groceries],
+        account_id: '00000000-0000-4000-8000-0000000000aa',
+      }),
+    ]);
+  });
+
+  it('says what went wrong instead of failing silently', async () => {
+    signedIn();
+    webViewBroken = true;
+    answers = [{ pick: 'OK' }];
+    await run({ runsInWidget: false });
+    expect(alerts).toEqual(['CashKnot hit a problem']);
   });
 
   it('draws every size from the account’s numbers', async () => {

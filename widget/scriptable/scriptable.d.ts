@@ -108,6 +108,7 @@ declare class ListWidget {
 
 declare class Request {
   constructor(url: string);
+  url: string;
   method: string;
   headers: Record<string, string>;
   body: string;
@@ -117,9 +118,40 @@ declare class Request {
 }
 
 declare class WebView {
+  /** Called for each load request; return false to block it. */
+  shouldAllowRequest: (request: Request) => boolean;
   loadHTML(html: string, baseURL?: string): Promise<void>;
   present(fullscreen?: boolean): Promise<void>;
   evaluateJavaScript(javaScript: string, useCallback?: boolean): Promise<unknown>;
+}
+
+declare class TextField {
+  setDecimalPadKeyboard(): void;
+  setEmailAddressKeyboard(): void;
+}
+
+declare class Alert {
+  title: string;
+  message: string;
+  addAction(title: string): void;
+  addCancelAction(title: string): void;
+  addTextField(placeholder?: string, text?: string): TextField;
+  addSecureTextField(placeholder?: string, text?: string): TextField;
+  textFieldValue(index: number): string;
+  /** Resolves with the chosen action's index, or -1 for the cancel action. */
+  presentAlert(): Promise<number>;
+  presentSheet(): Promise<number>;
+}
+
+declare const console: {
+  log(message: unknown): void;
+  error(message: unknown): void;
+};
+
+/** Font files built into the script as data URLs by Vite. */
+declare module '*?inline' {
+  const dataUrl: string;
+  export default dataUrl;
 }
 
 declare const Keychain: {

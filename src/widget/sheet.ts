@@ -1,10 +1,11 @@
 /**
- * The screens Scriptable shows when the widget is tapped, as HTML for its
- * WebView: the quick-add form (design E2) and the one-time sign-in. They talk
- * to the widget script through Scriptable's bridge: the script calls
- * `cashknotWait(completion)` and the page calls that completion with a JSON
- * message (save, open the website, sign in); the script answers with
- * `cashknotResult(...)`. No network from the page itself.
+ * The quick-add form (design E2) Scriptable shows when the widget is tapped,
+ * as HTML for its WebView. The page sends messages (ready, save, open the
+ * website) by navigating to a `cashknot-bridge://` address, which the script
+ * catches in `WebView.shouldAllowRequest` and blocks; the script answers with
+ * `cashknotResult(...)`. Nothing is left waiting inside the WebView, and the
+ * page loads nothing from the network (its fonts come with it), so it shows
+ * offline too.
  */
 
 export interface SheetTag {
@@ -48,7 +49,27 @@ export type SheetMessage =
       toAccountId: string;
     }
   | { type: 'open' }
-  | { type: 'signIn'; email: string; password: string };
+  /** The page has loaded and its script runs. */
+  | { type: 'ready' };
+
+/** Where the page sends its messages; the script blocks these loads. */
+export const BRIDGE_PREFIX = 'cashknot-bridge://m?d=';
+
+/**
+ * The message in a load request from the page: undefined when the request
+ * isn't a bridge message (let it load), null when it is but can't be read.
+ */
+export function readBridgeUrl(url: string): SheetMessage | null | undefined {
+  if (!url.startsWith(BRIDGE_PREFIX)) return undefined;
+  try {
+    const msg = JSON.parse(decodeURIComponent(url.slice(BRIDGE_PREFIX.length))) as unknown;
+    if (msg && typeof msg === 'object' && typeof (msg as { type?: unknown }).type === 'string')
+      return msg as SheetMessage;
+  } catch {
+    // Fall through.
+  }
+  return null;
+}
 
 const MONEY_IN: Array<[string, string]> = [
   ['cashback', 'Cashback'],
@@ -65,14 +86,12 @@ const embed = (value: unknown) =>
     .replace(/</g, '\\u003c')
     .replace(/[\u2028\u2029]/g, '');
 
-const FONTS =
-  '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">';
-
 const BASE_CSS = `
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#F3F4FA;color:#17163A;font-family:'Figtree',-apple-system,system-ui,sans-serif;font-size:15px;line-height:1.4}
-main{max-width:520px;margin:0 auto;padding:16px 20px 32px;display:flex;flex-direction:column;gap:16px}
+main{max-width:520px;margin:0 auto;padding:max(16px,calc(env(safe-area-inset-top) + 8px)) 20px 32px;display:flex;flex-direction:column;gap:16px}
 h1,h2,.display{font-family:'Bricolage Grotesque','Figtree',-apple-system,sans-serif}
 h1{margin:0;font-size:22px;font-weight:800}
 h2{margin:0;font-size:18px;font-weight:700}
@@ -90,10 +109,14 @@ button{font:inherit;cursor:pointer}
 .note.bad{color:#C0254A;font-weight:600}
 `;
 
-export function sheetHtml(model: SheetModel): string {
+/**
+ * The form's HTML. `fontCss` holds the @font-face rules with the fonts built
+ * in (see widget/scriptable/fonts.ts); without it the page uses system fonts.
+ */
+export function sheetHtml(model: SheetModel, fontCss = ''): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Add to CashKnot</title>${FONTS}<style>${BASE_CSS}
+<title>Add to CashKnot</title><style>${fontCss}${BASE_CSS}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .link{min-height:44px;border:0;background:transparent;color:#3D2BE8;font-weight:700;display:flex;align-items:center;gap:4px;padding:0}
 .banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:#FFF3D1;font-size:14px}
@@ -161,10 +184,12 @@ details select{height:48px;border-radius:14px;border:1.5px solid #D9D8E8;backgro
 const M = ${embed(model)};
 const MONEY_IN = ${embed(MONEY_IN)};
 const $ = (id) => document.getElementById(id);
+const BRIDGE = ${embed(BRIDGE_PREFIX)};
 const state = { kind: 'spent', tag: null, received: 'cashback', to: null, day: 'today', account: M.defaultAccountId };
-let waitingDone = null; const outbox = [];
-window.cashknotWait = (done) => { if (outbox.length) done(outbox.shift()); else waitingDone = done; };
-function send(msg) { const text = JSON.stringify(msg); if (waitingDone) { const d = waitingDone; waitingDone = null; d(text); } else outbox.push(text); }
+// One message per load request, spaced out so the WebView never merges two.
+const queue = []; let pumping = false;
+function pump() { const m = queue.shift(); if (!m) { pumping = false; return; } pumping = true; location.href = BRIDGE + encodeURIComponent(JSON.stringify(m)); setTimeout(pump, 150); }
+function send(msg) { queue.push(msg); if (!pumping) pump(); }
 
 function chip(label, color, pressed, onClick) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'chip';
@@ -234,45 +259,8 @@ window.cashknotResult = (r) => {
 };
 $('offline').hidden = !M.offline;
 render(); rows(M.todayRows);
-})();
-</script></body></html>`;
-}
-
-export function signInHtml(): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sign in to CashKnot</title>${FONTS}<style>${BASE_CSS}
-.brand{display:flex;align-items:center;gap:10px}
-.mark{width:40px;height:40px;border-radius:13px;background:#3D2BE8;color:#FFF;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800}
-</style></head><body><main>
-<div class="brand"><span class="mark" aria-hidden="true">₹</span><h1>CashKnot widget</h1></div>
-<p style="margin:0;color:#4A4870">Sign in once with your CashKnot account. Only a login token is kept, in this iPhone’s Keychain.</p>
-<form id="form" novalidate style="display:flex;flex-direction:column;gap:14px">
-<div class="field"><label for="email">Email</label><input id="email" class="input" type="email" autocomplete="username" inputmode="email" autocapitalize="off"></div>
-<div class="field"><label for="password">Password</label><input id="password" class="input" type="password" autocomplete="current-password"></div>
-<button class="primary" id="go" type="submit">Sign in</button>
-<p class="note" id="note" role="status"></p>
-</form>
-</main>
-<script>
-(() => {
-let waitingDone = null; const outbox = [];
-window.cashknotWait = (done) => { if (outbox.length) done(outbox.shift()); else waitingDone = done; };
-function send(msg) { const text = JSON.stringify(msg); if (waitingDone) { const d = waitingDone; waitingDone = null; d(text); } else outbox.push(text); }
-const note = document.getElementById('note');
-document.getElementById('form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const email = document.getElementById('email').value.trim(); const password = document.getElementById('password').value;
-  if (!email || !password) { note.textContent = 'Enter your email and password.'; note.className = 'note bad'; return; }
-  document.getElementById('go').disabled = true; note.textContent = 'Signing in…'; note.className = 'note';
-  send({ type: 'signIn', email, password });
-});
-window.cashknotResult = (r) => {
-  document.getElementById('go').disabled = false;
-  note.textContent = r.ok ? 'Signed in. Close this and add the widget to your Home Screen.' : r.message;
-  note.className = 'note ' + (r.ok ? 'ok' : 'bad');
-  if (r.ok) document.getElementById('password').value = '';
-};
+if (document.readyState === 'complete') send({ type: 'ready' });
+else window.addEventListener('load', () => setTimeout(() => send({ type: 'ready' }), 0));
 })();
 </script></body></html>`;
 }

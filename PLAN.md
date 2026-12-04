@@ -110,6 +110,10 @@ sync status) when it's tapped, **L3** (month and budget bar) on the lock screen.
 - [x] Scriptable script (`widget/scriptable/main.ts`), built into `dist/widget/cashknot-widget.js`;
       tested against a stand-in Scriptable
 - [x] Setup page with the one-time loader script (Profile and settings → iPhone)
+- [x] Fix the blank screen when running it on the phone (5 Dec): native sign-in alert; the add
+      form sends messages as blocked `cashknot-bridge://` loads, so nothing waits inside the
+      WebView; fonts built in (no network); native quick add if the form doesn't load; errors
+      shown in an alert instead of failing silently
 - [ ] On the phone: install Scriptable, copy the script, run it once, add the widgets
 
 ## Later (after go-live)
